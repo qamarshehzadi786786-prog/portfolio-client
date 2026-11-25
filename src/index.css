@@ -1,0 +1,190 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #080D1A;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* LIQUID GLASS */
+.liquid-orb {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 48% 52% 58% 42% / 45% 55% 45% 55%;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,0.22), transparent 38%),
+    radial-gradient(circle at 75% 78%, rgba(214,179,106,0.12), transparent 48%),
+    rgba(243,235,221,0.035);
+  box-shadow:
+    inset 8px 8px 28px rgba(255,255,255,0.18),
+    inset -12px -12px 30px rgba(214,179,106,0.12),
+    0 0 35px rgba(243,235,221,0.12);
+  will-change: transform, opacity;
+  animation: crystal-liquid 5s ease-in-out infinite;
+}
+
+@keyframes crystal-liquid {
+  0%, 100% {
+    border-radius: 48% 52% 58% 42% / 45% 55% 45% 55%;
+  }
+  35% {
+    border-radius: 60% 40% 48% 52% / 52% 42% 58% 48%;
+  }
+  70% {
+    border-radius: 40% 60% 55% 45% / 58% 48% 52% 42%;
+  }
+}
+
+/* LENS WINDOW */
+.liquid-lens-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* CLONED HERO CONTENT */
+.liquid-lens-content {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.magnified-page {
+  position: absolute;
+  max-width: none;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* GLASS REFLECTION */
+.liquid-shine {
+  position: absolute;
+  top: 13%;
+  left: 18%;
+  width: 38%;
+  height: 12%;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.55);
+  filter: blur(9px);
+  transform: rotate(-35deg);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* DROPLETS */
+.liquid-drop {
+  position: absolute;
+  display: block;
+  width: 16px;
+  height: 20px;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.9),
+    rgba(243,235,221,0.55) 45%,
+    rgba(214,179,106,0.5)
+  );
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow:
+    inset 2px 2px 5px rgba(255,255,255,0.45),
+    0 0 12px rgba(214,179,106,0.25);
+  opacity: 0;
+  transform-origin: center top;
+  z-index: 3;
+  animation: liquid-drip 2.8s ease-in infinite;
+}
+
+.drop-one {
+  left: 22%;
+  bottom: -5px;
+}
+
+.drop-two {
+  left: 45%;
+  bottom: -2px;
+  width: 13px;
+  height: 17px;
+  animation-delay: 0.9s;
+}
+
+.drop-three {
+  left: 67%;
+  bottom: -7px;
+  width: 11px;
+  height: 15px;
+  animation-delay: 1.6s;
+}
+
+.drop-four {
+  left: 84%;
+  bottom: -4px;
+  width: 9px;
+  height: 13px;
+  animation-delay: 2.2s;
+}
+
+@keyframes liquid-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.4, 0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(3px) scale(1, 1.2);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(18px) scale(0.85, 1.4);
+  }
+  65% {
+    opacity: 0.75;
+    transform: translateY(65px) scale(0.75, 1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(125px) scale(0.35, 0.65);
+  }
+}
+
+/* TOUCH DEVICES */
+@media (pointer: coarse) {
+  .liquid-orb {
+    display: none;
+  }
+}
+
+/* REDUCED MOTION */
+@media (prefers-reduced-motion: reduce) {
+  .liquid-orb,
+  .liquid-drop {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
