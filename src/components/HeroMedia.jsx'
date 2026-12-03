@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react'
+import { site } from '../data/site'
+
+const Photo = ({ src, label }) =>
+  src ? (
+    <img src={src} alt={label} loading="lazy" className="h-full w-full object-cover" />
+  ) : (
+    <div className="grid h-full place-items-center px-3 text-center text-[.56rem] uppercase leading-relaxed tracking-[.22em] text-mute">
+      {label}<br />to be supplied
+    </div>
+  )
+
+export default function HeroMedia() {
+  const g = site.gallery
+  const n = g.length
+  const [i, setI] = useState(0)
+  const [pause, setPause] = useState(false)
+
+  useEffect(() => {
+    if (pause || n < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const t = setInterval(() => setI((v) => (v + 1) % n), 4500)
+    return () => clearInterval(t)
+  }, [pause, n])
+
+  const go = (d) => setI((v) => (v + d + n) % n)
+
+  return (
+    <div className="flex items-end gap-4 md:flex-col md:items-end">
+      <div className="aspect-[3/4] w-[110px] flex-none overflow-hidden rounded-t-full border border-gold/60 bg-ink/5 sm:w-[140px]">
+        <Photo src={site.portrait} label="Portrait" />
+      </div>
+
+      <div onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)} className="w-[200px] sm:w-[240px]">
+        <div className="relative aspect-[16/10] overflow-hidden border border-line bg-ink/5">
+          {g.map((p, k) => (
+            <div key={p.label} className={`absolute inset-0 transition-all duration-1000 ${k === i ? 'scale-100 opacity-100' : 'scale-110 opacity-0'}`}>
+              <Photo src={p.src} label={p.label} />
+            </div>
+          ))}
+          <button onClick={() => go(-1)} aria-label="Previous photo" className="absolute left-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-bg/60 text-ink hover:text-gold">‹</button>
+          <button onClick={() => go(1)} aria-label="Next photo" className="absolute right-1 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full bg-bg/60 text-ink hover:text-gold">›</button>
+        </div>
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[.56rem] uppercase tracking-[.22em] text-mute">{g[i].label}</span>
+          <div className="flex gap-2">
+            {g.map((p, k) => (
+              <button key={p.label} onClick={() => setI(k)} aria-label={`Photo ${k + 1}`}
+                className={`h-[6px] w-[6px] rounded-full transition-colors ${k === i ? 'bg-gold' : 'bg-ink/25'}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

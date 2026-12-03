@@ -1,0 +1,1 @@
+export const ventures = ['EasyHoja', 'Skill Seeva', 'Falaflow', 'Pakistan Legend Community', 'Vishdrop', 'Borders.pk']

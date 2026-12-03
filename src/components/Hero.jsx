@@ -1,6 +1,7 @@
 
 import { motion } from 'framer-motion'
 import { ArrowUpRight, Sparkles } from 'lucide-react'
+import asifPhoto from '../assets/img 1.jpeg'
 
 export default function Hero() {
   return (
@@ -80,7 +81,7 @@ export default function Hero() {
           </div>
         </motion.div>
 
-        {/* RIGHT VISUAL */}
+        {/* RIGHT VISUAL - OWNER PHOTO */}
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -116,13 +117,13 @@ export default function Hero() {
               className="absolute inset-[15%] rounded-full border border-dashed border-white/15"
             />
 
-            {/* Center monogram */}
-            <div className="absolute inset-[22%] overflow-hidden rounded-full border border-[#D6B36A]/50 bg-gradient-to-br from-[#1D2A3E] to-[#080D1A] shadow-[0_0_70px_rgba(214,179,106,0.10)]">
-              <div className="flex h-full w-full items-center justify-center">
-                <span className="font-serif text-7xl font-light italic text-[#D6B36A] sm:text-8xl">
-                  AS
-                </span>
-              </div>
+            {/* Owner Photo */}
+            <div className="absolute inset-[22%] overflow-hidden rounded-full border-2 border-[#D6B36A]/60 bg-[#12182A] shadow-[0_0_70px_rgba(214,179,106,0.15)]">
+             <img
+  src={asifPhoto}
+  alt="M Asif Sahil"
+  className="h-full w-full object-cover object-center"
+/>
             </div>
 
             {/* Corner accents */}
