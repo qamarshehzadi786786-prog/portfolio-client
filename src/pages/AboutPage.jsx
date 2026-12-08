@@ -1,710 +1,826 @@
 
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useRef } from 'react'
 import {
   motion,
+  AnimatePresence,
   useScroll,
-  useTransform,
   useSpring,
-  useMotionValue,
-  useMotionTemplate,
   useReducedMotion,
 } from 'framer-motion'
+
 import Reveal from '../components/Reveal'
 import Eyebrow from '../components/Eyebrow'
 import Footer from '../components/Footer'
 import { site } from '../data/site'
 
-const moments = [
-  {
-    number: '01',
-    label: 'Awards',
-    subtitle: 'Recognition & Achievements',
-    symbol: '✦',
-    style: 'award',
-  },
-  {
-    number: '02',
-    label: 'International Competitions',
-    subtitle: 'Global Participation',
-    symbol: '◎',
-    style: 'global',
-  },
-  {
-    number: '03',
-    label: 'Conferences',
-    subtitle: 'Ideas & Knowledge',
-    symbol: '◈',
-    style: 'conference',
-  },
-  {
-    number: '04',
-    label: 'Startup Events',
-    subtitle: 'Entrepreneurship & Innovation',
-    symbol: '↗',
-    style: 'startup',
-  },
-]
+const ease = [0.22, 1, 0.36, 1]
 
 const pillars = [
   {
-    n: '01',
+    number: '01',
     title: 'Education',
-    text: 'A formal foundation in accounting and finance, built through BS studies at The Islamia University of Bahawalpur.',
+    description: 'Building a strong foundation in accounting, finance and business understanding.',
+    detail: 'Academic learning has shaped the way I approach financial decisions, analyse information and understand organisations.',
     to: '/about#about-education',
+    symbol: 'A',
   },
   {
-    n: '02',
+    number: '02',
     title: 'Professional Experience',
-    text: 'Hands-on exposure to real financial and business environments, from banks and audit desks to working teams.',
+    description: 'Learning through exposure to different professional environments.',
+    detail: 'Experiences across financial institutions, business environments, non-profit work and technology have broadened my perspective.',
     to: '/journey',
+    symbol: 'P',
   },
   {
-    n: '03',
+    number: '03',
     title: 'Entrepreneurship',
-    text: 'Building ventures and practical solutions at the intersection of finance, business and technology.',
+    description: 'Exploring ideas and turning possibilities into practical solutions.',
+    detail: 'My interest in entrepreneurship comes from understanding problems, exploring opportunities and developing useful ideas.',
     to: '/ventures',
+    symbol: 'E',
   },
   {
-    n: '04',
+    number: '04',
     title: 'International Exposure',
-    text: 'Competitions, conferences and programmes beyond borders that widened perspective and ambition.',
+    description: 'Learning beyond borders through events and competitions.',
+    detail: 'International experiences have offered new perspectives, connections and opportunities to learn.',
     to: '/achievements',
+    symbol: 'G',
   },
   {
-    n: '05',
+    number: '05',
     title: 'Leadership',
-    text: 'Leading and collaborating in teams, events and initiatives with a focus on results and trust.',
+    description: 'Growing through teamwork, collaboration and responsibility.',
+    detail: 'Participation in different initiatives has helped develop communication, collaboration and problem-solving perspectives.',
     to: '/achievements',
+    symbol: 'L',
   },
   {
-    n: '06',
+    number: '06',
     title: 'Projects & Research',
-    text: 'Curiosity about financial management, innovation and digital transformation, turned into practical projects.',
+    description: 'Connecting academic knowledge with practical challenges.',
+    detail: 'An ongoing interest in financial management, digital transformation and business innovation.',
     to: '/work',
+    symbol: 'R',
+  },
+]
+
+const experience = [
+  'United Bank Limited (UBL)',
+  'National Savings Centre',
+  'Zahid Jameel & Co.',
+  'Kare Kamal NGO',
+  'Vertex IT Soft Pvt. Ltd.',
+  'Business Incubation Center, IUB',
+]
+
+const ventures = [
+  'EasyHoja',
+  'Skill Seeva',
+  'Falaflow',
+  'Pakistan Legend Community',
+  'Wishdrop',
+  'Botters.pk',
+]
+
+const skills = [
+  {
+    title: 'Finance & Accounting',
+    description: 'Financial accounting, budgeting, planning, reporting and cost analysis.',
+    number: '01',
+  },
+  {
+    title: 'Audit & Compliance',
+    description: 'Stock auditing, inventory reconciliation, KYC and documentation.',
+    number: '02',
+  },
+  {
+    title: 'Digital & Business Tools',
+    description: 'Excel, Word, PowerPoint, QuickBooks and business planning.',
+    number: '03',
+  },
+  {
+    title: 'Business & Digital Growth',
+    description: 'Business development, financial projections, SEO and digital marketing.',
+    number: '04',
   },
 ]
 
 const interests = [
-  'Financial management',
-  'Business development',
-  'Innovation & entrepreneurship',
-  'Digital transformation',
-  'Fintech & business technology',
+  'Financial Management',
+  'Business Development',
+  'Entrepreneurship',
+  'Digital Transformation',
+  'Fintech',
 ]
 
-const headline = [
-  { w: 'Finance' },
-  { w: 'by' },
-  { w: 'training.' },
-  { w: 'Builder', em: true },
-  { w: 'by' },
-  { w: 'instinct.' },
+const orbitItems = [
+  'FINANCE',
+  'BUSINESS',
+  'INNOVATION',
+  'TECHNOLOGY',
+  'STRATEGY',
+  'ENTREPRENEURSHIP',
 ]
-
-const ease = [0.22, 1, 0.36, 1]
 
 function ProgressBar() {
   const { scrollYProgress } = useScroll()
+
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
+    stiffness: 100,
+    damping: 25,
   })
 
   return (
     <motion.div
       style={{ scaleX }}
-      className="fixed inset-x-0 top-0 z-40 h-[2px] origin-left bg-gold"
+      className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gold"
     />
   )
 }
 
-function Float({ className = '', delay = 0, rotate = 10, children }) {
-  const reduce = useReducedMotion()
-
+function SectionTitle({ number, eyebrow, title, accent, description }) {
   return (
-    <motion.div
-      aria-hidden
-      className={`pointer-events-none absolute ${className}`}
-      animate={
-        reduce
-          ? undefined
-          : { y: [0, -18, 0], rotate: [0, rotate, 0] }
-      }
-      transition={{
-        duration: 7 + delay,
-        repeat: Infinity,
-        ease: 'easeInOut',
-        delay,
-      }}
-    >
-      {children}
-    </motion.div>
+    <div className="mb-14">
+      <Reveal>
+        <div className="flex items-center gap-4">
+          <span className="text-xs tracking-[.2em] text-gold">{number}</span>
+          <span className="h-px w-10 bg-gold/50" />
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </div>
+      </Reveal>
+
+      <Reveal delay={100}>
+        <h2 className="mt-6 max-w-4xl font-serif text-[clamp(2.5rem,5.5vw,5rem)] font-light leading-[1.02] tracking-[-.035em]">
+          {title} <em className="text-gold">{accent}</em>
+        </h2>
+      </Reveal>
+
+      {description && (
+        <Reveal delay={180}>
+          <p className="mt-6 max-w-xl text-sm leading-8 text-ink/55 md:text-base">
+            {description}
+          </p>
+        </Reveal>
+      )}
+    </div>
   )
 }
 
-function Marquee({ items }) {
-  const reduce = useReducedMotion()
-  const row = [...items, ...items]
+function OrbitVisual({ reduce }) {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+
+      <div className="absolute inset-[5%] rounded-full border border-gold/[0.12]" />
+      <div className="absolute inset-[17%] rounded-full border border-gold/[0.18]" />
+      <div className="absolute inset-[29%] rounded-full border border-gold/[0.24]" />
+
+      <motion.div
+        className="absolute inset-0"
+        animate={reduce ? undefined : { rotate: 360 }}
+        transition={{ duration: 65, repeat: Infinity, ease: 'linear' }}
+      >
+        {orbitItems.map((item, index) => {
+          const angle = (360 / orbitItems.length) * index
+
+          return (
+            <div
+              key={item}
+              className="absolute left-1/2 top-1/2"
+              style={{
+                transform: `rotate(${angle}deg) translateY(-225px) rotate(-${angle}deg)`,
+              }}
+            >
+              <div className="flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-[#171510] px-2 text-center shadow-[0_0_30px_rgba(216,184,120,.08)] md:h-[90px] md:w-[90px]">
+                <span className="text-[9px] leading-4 tracking-[.13em] text-gold md:text-[10px]">
+                  {item}
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </motion.div>
+
+      <motion.div
+        className="absolute inset-[17%]"
+        animate={reduce ? undefined : { rotate: -360 }}
+        transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
+      >
+        <div className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-gold shadow-[0_0_20px_rgba(216,184,120,.8)]" />
+        <div className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-gold/60" />
+      </motion.div>
+
+      <div className="absolute left-1/2 top-1/2 flex h-[145px] w-[145px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-gold/50 bg-[#11100e] text-center shadow-[0_0_70px_rgba(216,184,120,.09)] md:h-[170px] md:w-[170px]">
+        <span className="font-serif text-4xl italic text-gold md:text-5xl">
+          AS
+        </span>
+        <span className="mt-2 text-[9px] tracking-[.25em] text-ink/60">
+          MY JOURNEY
+        </span>
+      </div>
+
+      <div className="absolute left-[4%] top-[25%] h-2 w-2 rounded-full bg-gold/60" />
+      <div className="absolute bottom-[15%] right-[8%] h-2 w-2 rounded-full bg-gold/60" />
+    </div>
+  )
+}
+
+function PillarExplorer({ reduce }) {
+  const [active, setActive] = useState(0)
+  const current = pillars[active]
 
   return (
-    <div className="overflow-hidden border-y border-line py-6">
+    <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
+        {pillars.map((item, index) => (
+          <button
+            key={item.number}
+            onClick={() => setActive(index)}
+            className={`group relative min-h-[145px] overflow-hidden border p-5 text-left transition-all duration-500 md:min-h-[175px] md:p-7 ${
+              active === index
+                ? 'border-gold/60 bg-gold/[0.07]'
+                : 'border-line hover:border-gold/40'
+            }`}
+          >
+            <span className={`text-xs tracking-widest ${active === index ? 'text-gold' : 'text-ink/35'}`}>
+              {item.number}
+            </span>
+
+            <span className="absolute right-5 top-4 font-serif text-4xl italic text-gold/[0.13] transition-all duration-500 group-hover:text-gold/30">
+              {item.symbol}
+            </span>
+
+            <h3 className={`mt-7 font-serif text-lg font-light leading-tight md:text-xl ${active === index ? 'text-gold' : 'text-ink/75'}`}>
+              {item.title}
+            </h3>
+
+            <span className={`absolute bottom-0 left-0 h-[2px] bg-gold transition-all duration-500 ${active === index ? 'w-full' : 'w-0'}`} />
+          </button>
+        ))}
+      </div>
+
+      <div className="relative flex min-h-[360px] flex-col justify-center border-y border-line py-10 lg:border-y-0 lg:border-l lg:pl-14">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.number}
+            initial={reduce ? false : { opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? undefined : { opacity: 0, y: -15 }}
+            transition={{ duration: 0.45, ease }}
+          >
+            <span className="font-serif text-7xl font-light text-gold/20">
+              {current.number}
+            </span>
+
+            <h3 className="mt-5 font-serif text-3xl font-light md:text-5xl">
+              {current.title}
+            </h3>
+
+            <p className="mt-5 max-w-md text-sm leading-8 text-ink/55 md:text-base">
+              {current.description}
+            </p>
+
+            <p className="mt-5 max-w-md text-sm leading-8 text-ink/75">
+              {current.detail}
+            </p>
+
+            <Link
+              to={current.to}
+              className="mt-9 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+            >
+              Explore more <span>↗</span>
+            </Link>
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="mt-10 flex gap-2">
+          {pillars.map((item, index) => (
+            <button
+              key={item.number}
+              aria-label={`Show ${item.title}`}
+              onClick={() => setActive(index)}
+              className={`h-[3px] transition-all duration-300 ${active === index ? 'w-10 bg-gold' : 'w-4 bg-line hover:bg-gold/50'}`}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ExperienceTimeline() {
+  return (
+    <div className="relative">
+      <div className="absolute bottom-4 left-[7px] top-4 w-px bg-line" />
+
+      <div className="space-y-0">
+        {experience.map((item, index) => (
+          <Reveal key={item} delay={index * 70}>
+            <div className="group relative flex gap-7 border-b border-line py-6 pl-9">
+              <span className="absolute left-0 top-[31px] h-[15px] w-[15px] rounded-full border border-gold/60 bg-bg transition-all duration-300 group-hover:bg-gold group-hover:shadow-[0_0_16px_rgba(216,184,120,.4)]" />
+
+              <span className="pt-1 text-xs text-gold/60">
+                0{index + 1}
+              </span>
+
+              <h3 className="font-serif text-xl font-light transition-colors group-hover:text-gold md:text-2xl">
+                {item}
+              </h3>
+
+              <span className="ml-auto pt-1 text-gold opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
+                ↗
+              </span>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function MovingWords({ reduce }) {
+  const words = [...interests, ...interests]
+
+  return (
+    <div className="overflow-hidden border-y border-line py-7">
       <motion.div
         className="flex w-max"
         animate={reduce ? undefined : { x: ['0%', '-50%'] }}
-        transition={{
-          duration: 35,
-          ease: 'linear',
-          repeat: Infinity,
-        }}
+        transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
       >
-        {row.map((t, i) => (
-          <span
-            key={i}
-            className="flex items-center whitespace-nowrap px-8 font-serif text-[clamp(1.6rem,3vw,2.6rem)] font-light italic"
-          >
-            {t}
-            <span className="ml-16 text-sm not-italic text-gold">
-              ✦
+        {words.map((word, index) => (
+          <div key={`${word}-${index}`} className="flex items-center gap-10 px-7">
+            <span className="whitespace-nowrap font-serif text-2xl font-light italic text-ink/70 md:text-4xl">
+              {word}
             </span>
-          </span>
+            <span className="text-sm text-gold">✦</span>
+          </div>
         ))}
       </motion.div>
     </div>
   )
 }
 
-function TiltCard({ to, children }) {
-  const reduce = useReducedMotion()
-  const mx = useMotionValue(0.5)
-  const my = useMotionValue(0.5)
-
-  const rotateX = useSpring(
-    useTransform(my, [0, 1], [7, -7]),
-    { stiffness: 180, damping: 18 }
-  )
-
-  const rotateY = useSpring(
-    useTransform(mx, [0, 1], [-7, 7]),
-    { stiffness: 180, damping: 18 }
-  )
-
-  const px = useTransform(mx, (v) => `${v * 100}%`)
-  const py = useTransform(my, (v) => `${v * 100}%`)
-
-  const glow = useMotionTemplate`
-    radial-gradient(260px circle at ${px} ${py},
-    rgba(201,162,39,.18), transparent 70%)
-  `
-
-  const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    mx.set((e.clientX - r.left) / r.width)
-    my.set((e.clientY - r.top) / r.height)
-  }
-
-  const leave = () => {
-    mx.set(0.5)
-    my.set(0.5)
-  }
-
-  return (
-    <div style={{ perspective: 1000 }} className="h-full">
-      <motion.div
-        onMouseMove={reduce ? undefined : move}
-        onMouseLeave={reduce ? undefined : leave}
-        style={reduce ? undefined : { rotateX, rotateY }}
-        className="group relative h-full rounded-2xl"
-      >
-        <motion.div
-          aria-hidden
-          style={{ background: glow }}
-          className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        />
-
-        <Link
-          to={to}
-          className="relative flex h-full flex-col justify-between gap-10 rounded-2xl border border-line p-8 transition-colors duration-300 group-hover:border-gold/60"
-        >
-          {children}
-        </Link>
-      </motion.div>
-    </div>
-  )
-}
-
-function MomentCard({ item, index }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{
-        duration: 0.7,
-        delay: index * 0.12,
-        ease,
-      }}
-      className={`group relative min-h-[340px] overflow-hidden border border-line bg-bg p-7 transition-all duration-500 hover:border-gold/60 md:p-9 ${
-        index % 2 === 1 ? 'md:mt-14' : ''
-      }`}
-    >
-      <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full border border-gold/10 transition-transform duration-700 group-hover:scale-125" />
-
-      <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full border border-dashed border-gold/20 transition-transform duration-1000 group-hover:rotate-45" />
-
-      <div className="relative flex h-full min-h-[280px] flex-col justify-between">
-        <div className="flex items-start justify-between">
-          <span className="text-xs tracking-[0.3em] text-gold">
-            {item.number}
-          </span>
-
-          <span className="font-serif text-5xl text-gold/70 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-12">
-            {item.symbol}
-          </span>
-        </div>
-
-        <div>
-          <p className="mb-4 text-[.6rem] uppercase tracking-[.24em] text-gold/80">
-            {item.subtitle}
-          </p>
-
-          <h3 className="max-w-[340px] font-serif text-3xl font-light leading-tight md:text-4xl">
-            {item.label}
-          </h3>
-
-          <div className="mt-8 flex items-center justify-between border-t border-line pt-5">
-            <span className="text-[.6rem] uppercase tracking-[.22em] text-ink/50">
-              Milestones & Moments
-            </span>
-
-            <span className="text-lg text-gold transition-transform duration-300 group-hover:translate-x-2">
-              →
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="absolute bottom-0 left-0 h-[2px] w-0 bg-gold transition-all duration-700 group-hover:w-full" />
-    </motion.div>
-  )
-}
-
 export default function AboutPage() {
-  const e = site.education
+  const education = site.education
   const reduce = useReducedMotion()
-
-  const portraitRef = useRef(null)
-
-  const { scrollYProgress } = useScroll({
-    target: portraitRef,
-    offset: ['start end', 'end start'],
-  })
-
-  const portraitY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    reduce ? [0, 0] : [50, -50]
-  )
 
   return (
     <>
       <ProgressBar />
 
-      <main>
+      <main className="overflow-hidden">
+
         {/* HERO */}
         <section
           id="about-intro"
-          data-s
-          className="relative grid min-h-screen items-center gap-14 overflow-hidden px-[clamp(22px,6vw,96px)] pb-24 pt-36 md:grid-cols-[1.15fr_.85fr]"
+          className="relative min-h-screen overflow-hidden px-[clamp(22px,6vw,96px)] pb-20 pt-32"
         >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[560px] w-[560px] rounded-full bg-gold/10 blur-3xl"
-          />
+          <div className="pointer-events-none absolute -right-40 top-10 h-[600px] w-[600px] rounded-full bg-gold/[0.045] blur-[100px]" />
 
-          <Float className="right-[8%] top-[22%]" delay={0} rotate={20}>
-            <div className="h-10 w-10 rotate-45 border border-gold/50" />
-          </Float>
+          <div className="relative mx-auto grid min-h-[75vh] max-w-7xl items-center gap-5 lg:grid-cols-[1.05fr_.95fr]">
+            <div className="relative z-10">
+              <Reveal>
+                <Eyebrow>THE STORY BEHIND THE NAME</Eyebrow>
+              </Reveal>
 
-          <Float className="bottom-[16%] left-[5%]" delay={1.5} rotate={-15}>
-            <div className="h-24 w-24 rounded-full border border-gold/30" />
-          </Float>
-
-          <Float className="bottom-[10%] right-[34%]" delay={0.8} rotate={12}>
-            <svg
-              width="46"
-              height="40"
-              viewBox="0 0 46 40"
-              fill="none"
-              stroke="currentColor"
-              className="text-gold/60"
-            >
-              <path d="M23 2 44 38H2L23 2Z" strokeWidth="1" />
-            </svg>
-          </Float>
-
-          <div>
-            <Reveal>
-              <Eyebrow>About</Eyebrow>
-            </Reveal>
-
-            <h1 className="font-serif text-[clamp(2.8rem,7vw,6.4rem)] font-light leading-[.98] tracking-[-.02em]">
-              {headline.map((h, i) => (
-                <span
-                  key={i}
-                  className="mr-[.25em] inline-block overflow-hidden pb-[.12em] align-bottom"
-                >
-                  <motion.span
-                    className={`inline-block ${h.em ? 'italic text-gold' : ''}`}
-                    initial={reduce ? false : { y: '110%' }}
-                    animate={{ y: 0 }}
-                    transition={{
-                      duration: 0.9,
-                      delay: 0.15 + i * 0.09,
-                      ease,
-                    }}
-                  >
-                    {h.w}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
-
-            <Reveal delay={400}>
-              <p className="mt-8 max-w-[600px] font-serif text-[clamp(1.2rem,2.2vw,1.9rem)] font-light leading-[1.4]">
-                I am M Asif Sahil, a finance graduate and entrepreneur
-                interested in financial management, business development,
-                innovation and digital transformation.
-              </p>
-            </Reveal>
-
-            <Reveal delay={500}>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link
-                  to="/contact"
-                  className="rounded-full bg-gold px-7 py-3 text-[.7rem] uppercase tracking-[.22em] text-bg transition hover:opacity-90"
-                >
-                  Contact me
-                </Link>
-              </div>
-            </Reveal>
-          </div>
-
-          {/* PORTRAIT */}
-          <div
-            ref={portraitRef}
-            className="relative mx-auto w-full max-w-[400px]"
-          >
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute -inset-10 rounded-full border border-dashed border-gold/30"
-              animate={reduce ? undefined : { rotate: 360 }}
-              transition={{
-                duration: 50,
-                repeat: Infinity,
-                ease: 'linear',
-              }}
-            >
-              <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold" />
-            </motion.div>
-
-            <motion.div style={{ y: portraitY }} className="relative">
-              <div
-                aria-hidden
-                className="absolute inset-0 translate-x-4 translate-y-4 rounded-b-2xl rounded-t-[999px] border border-gold/60"
-              />
-
-              <motion.div
-                initial={reduce ? false : { opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1, delay: 0.3, ease }}
-                className="relative"
+              <motion.h1
+                initial={reduce ? false : { opacity: 0, y: 35 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 1, ease }}
+                className="mt-8 font-serif text-[clamp(3.6rem,8vw,7.5rem)] font-light leading-[.91] tracking-[-.05em]"
               >
-                {/* Sir's portrait can be added here later */}
-              </motion.div>
-            </motion.div>
+                Finance
+                <br />
+                meets
+                <br />
+                <em className="text-gold">ambition.</em>
+              </motion.h1>
+
+              <Reveal delay={250}>
+                <p className="mt-8 max-w-xl text-base leading-8 text-ink/60 md:text-lg">
+                  I am M Asif Sahil, a finance graduate and entrepreneur
+                  interested in financial management, business development,
+                  innovation and digital transformation.
+                </p>
+              </Reveal>
+
+              <Reveal delay={350}>
+                <div className="mt-9 flex flex-wrap items-center gap-6">
+                  <Link
+                    to="/contact"
+                    className="group inline-flex items-center gap-4 rounded-full bg-gold px-7 py-3.5 text-[.68rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-6"
+                  >
+                    Get in touch <span>↗</span>
+                  </Link>
+
+                  <span className="text-xs tracking-[.15em] text-ink/40">
+                    FINANCE · BUSINESS · INNOVATION
+                  </span>
+                </div>
+              </Reveal>
+            </div>
+
+            <Reveal delay={250}>
+              <OrbitVisual reduce={reduce} />
+            </Reveal>
           </div>
 
-          <motion.div
-            aria-hidden
-            className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[.55rem] uppercase tracking-[.3em] text-ink/50 md:flex"
-            animate={reduce ? undefined : { y: [0, 8, 0] }}
-            transition={{
-              duration: 2.4,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            Scroll
-            <span className="h-8 w-px bg-gold/60" />
-          </motion.div>
+          <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex">
+            <span className="text-[9px] uppercase tracking-[.3em] text-ink/40">
+              Discover
+            </span>
+            <motion.div
+              animate={reduce ? undefined : { scaleY: [0.4, 1, 0.4] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="h-10 w-px origin-top bg-gold/60"
+            />
+          </div>
         </section>
 
-        {/* MARQUEE */}
-        <Marquee items={interests} />
+        {/* MOVING INTERESTS */}
+        <MovingWords reduce={reduce} />
 
         {/* STORY */}
         <section
           id="about-story"
-          data-s
-          className="relative grid gap-14 px-[clamp(22px,6vw,96px)] py-32 md:grid-cols-[1fr_1.3fr]"
+          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
         >
-          <div className="md:sticky md:top-32 md:self-start">
-            <Reveal>
-              <Eyebrow>I — The story</Eyebrow>
-            </Reveal>
+          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
+            <div>
+              <Reveal>
+                <Eyebrow>01 — THE STORY</Eyebrow>
+              </Reveal>
 
-            <Reveal delay={100}>
-              <h2 className="font-serif text-[clamp(2.2rem,5vw,4.2rem)] font-light leading-[1] tracking-[-.02em]">
-                Every great story starts with a{' '}
-                <em className="text-gold">coin.</em>
-              </h2>
-            </Reveal>
-          </div>
+              <Reveal delay={100}>
+                <h2 className="mt-6 font-serif text-[clamp(2.7rem,5.5vw,5rem)] font-light leading-[1.02]">
+                  Beyond the
+                  <br />
+                  <em className="text-gold">numbers.</em>
+                </h2>
+              </Reveal>
 
-          <div className="space-y-8 text-[1.08rem] leading-[1.85] opacity-90">
-            <Reveal delay={100}>
-              <p className="first-letter:float-left first-letter:mr-3 first-letter:font-serif first-letter:text-6xl first-letter:leading-[.8] first-letter:text-gold">
-                My journey began with numbers. Studying Accounting and
-                Finance gave me a disciplined way of looking at the world:
-                how value is created, measured and protected.
-              </p>
-            </Reveal>
+              <Reveal delay={200}>
+                <p className="mt-7 text-xs uppercase tracking-[.22em] text-ink/40">
+                  A journey of learning and building
+                </p>
+              </Reveal>
+            </div>
 
-            <Reveal delay={200}>
-              <p>
-                Over time that foundation grew into something wider:
-                professional experience, entrepreneurship and
-                international exposure. Each step reinforced the same
-                belief, that good finance and good ideas work best together.
-              </p>
-            </Reveal>
+            <div className="space-y-8 text-base leading-[1.9] text-ink/65 md:text-lg">
+              <Reveal>
+                <p>
+                  My journey began with numbers. Studying Accounting and
+                  Finance gave me a disciplined way of looking at the world:
+                  how value is created, measured and protected.
+                </p>
+              </Reveal>
 
-            <Reveal delay={300}>
-              <p>
-                Today I am passionate about building practical solutions
-                through finance, entrepreneurship and technology, and
-                about working with people who want to turn ideas into
-                sustainable results.
-              </p>
-            </Reveal>
+              <Reveal delay={100}>
+                <p>
+                  Over time, that foundation grew into something wider:
+                  professional experience, entrepreneurship and international
+                  exposure. Each step reinforced the belief that good finance
+                  and good ideas work best together.
+                </p>
+              </Reveal>
+
+              <Reveal delay={200}>
+                <p>
+                  Today, I am interested in building practical solutions
+                  through finance, entrepreneurship and technology, while
+                  continuing to learn, collaborate and grow.
+                </p>
+              </Reveal>
+
+              <Reveal delay={250}>
+                <div className="border-l border-gold py-2 pl-6">
+                  <p className="font-serif text-2xl italic text-gold md:text-3xl">
+                    Think clearly. Build meaningfully.
+                  </p>
+                </div>
+              </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* PILLARS */}
+        {/* INTERACTIVE PILLARS */}
         <section
           id="about-pillars"
-          data-s
-          className="relative px-[clamp(22px,6vw,96px)] py-28"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
         >
-          <Reveal>
-            <Eyebrow>II — The path</Eyebrow>
-          </Reveal>
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              number="02"
+              eyebrow="THE FOUNDATION"
+              title="What shapes"
+              accent="my direction."
+              description="Six dimensions that continue to influence how I think, learn and work."
+            />
 
-          <Reveal delay={100}>
-            <h2 className="max-w-[800px] font-serif text-[clamp(2.2rem,5vw,4.2rem)] font-light leading-[1] tracking-[-.02em]">
-              Six threads that shape <em className="text-gold">my work.</em>
-            </h2>
-          </Reveal>
-
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {pillars.map((p, i) => (
-              <Reveal key={p.title} delay={i * 80}>
-                <TiltCard to={p.to}>
-                  <div>
-                    <small className="text-[.6rem] uppercase tracking-[.26em] text-gold">
-                      {p.n}
-                    </small>
-
-                    <h3 className="mt-4 font-serif text-2xl font-light">
-                      {p.title}
-                    </h3>
-
-                    <p className="mt-3 text-[.95rem] leading-[1.7] opacity-80">
-                      {p.text}
-                    </p>
-                  </div>
-
-                  <span className="text-[.65rem] uppercase tracking-[.24em] text-gold transition-transform duration-300 group-hover:translate-x-1">
-                    Learn more →
-                  </span>
-                </TiltCard>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        {/* REDESIGNED MOMENTS */}
-        <section
-          id="about-moments"
-          data-s
-          className="relative overflow-hidden px-[clamp(22px,6vw,96px)] py-28"
-        >
-          <div className="pointer-events-none absolute right-0 top-20 h-80 w-80 rounded-full bg-gold/[0.04] blur-[100px]" />
-
-          <div className="relative">
-            <Reveal>
-              <Eyebrow>III — Moments</Eyebrow>
-            </Reveal>
-
-            <Reveal delay={100}>
-              <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                <h2 className="max-w-[800px] font-serif text-[clamp(2.2rem,5vw,4.2rem)] font-light leading-[1] tracking-[-.02em]">
-                  A few <em className="text-gold">milestones</em> along the way.
-                </h2>
-
-                <p className="max-w-xs text-sm leading-7 opacity-60">
-                  Moments of learning, recognition, collaboration and
-                  entrepreneurial exploration.
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2">
-              {moments.map((item, index) => (
-                <MomentCard
-                  key={item.number}
-                  item={item}
-                  index={index}
-                />
-              ))}
-            </div>
+            <PillarExplorer reduce={reduce} />
           </div>
         </section>
 
         {/* EDUCATION */}
         <section
           id="about-education"
-          data-s
-          className="relative overflow-hidden px-[clamp(22px,6vw,96px)] py-28"
+          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
         >
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 select-none font-serif text-[clamp(8rem,22vw,20rem)] font-light leading-none text-gold opacity-[.07]"
-          >
-            {e.year}
-          </span>
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              number="03"
+              eyebrow="EDUCATION"
+              title="Where the"
+              accent="foundation began."
+            />
 
-          <Reveal>
-            <Eyebrow>IV — Education</Eyebrow>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="relative mt-6 grid grid-cols-1 gap-8 border-t border-line pt-10 sm:grid-cols-3">
-              <div>
-                <small className="block text-[.6rem] uppercase tracking-[.26em] text-gold">
-                  Degree
-                </small>
-                <span className="mt-2 block font-serif text-2xl font-light">
-                  {e.degree}
+            <Reveal>
+              <div className="relative overflow-hidden border-y border-line py-12 md:py-16">
+                <span className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 font-serif text-[clamp(9rem,25vw,21rem)] leading-none text-gold/[0.06]">
+                  {education.year}
                 </span>
+
+                <div className="relative grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
+                  <div>
+                    <span className="text-[.65rem] uppercase tracking-[.24em] text-gold">
+                      Academic qualification
+                    </span>
+
+                    <h3 className="mt-6 max-w-3xl font-serif text-3xl font-light leading-tight md:text-5xl">
+                      {education.degree}
+                    </h3>
+
+                    <p className="mt-5 text-sm leading-7 text-ink/55 md:text-base">
+                      {education.university}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-[.65rem] uppercase tracking-[.2em] text-ink/40">
+                      Graduation
+                    </p>
+                    <p className="mt-2 font-serif text-5xl font-light text-gold md:text-7xl">
+                      {education.year}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* EXPERIENCE */}
+        <section
+          id="about-exposure"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+        >
+          <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
+            <div>
+              <SectionTitle
+                number="04"
+                eyebrow="PROFESSIONAL EXPOSURE"
+                title="Learning through"
+                accent="experience."
+                description="Exposure across financial, business, non-profit and technology environments."
+              />
+
+              <Reveal delay={150}>
+                <p className="mt-12 text-[.65rem] uppercase tracking-[.23em] text-gold">
+                  International exposure
+                </p>
+
+                <p className="mt-5 font-serif text-2xl font-light leading-relaxed">
+                  Türkiye <span className="text-gold">·</span> UAE
+                  <span className="text-gold"> · </span> Saudi Arabia
+                </p>
+              </Reveal>
+            </div>
+
+            <div>
+              <Reveal>
+                <Eyebrow>ORGANISATIONS & ENVIRONMENTS</Eyebrow>
+              </Reveal>
+              <div className="mt-5">
+                <ExperienceTimeline />
               </div>
 
-              <div>
-                <small className="block text-[.6rem] uppercase tracking-[.26em] text-gold">
-                  University
-                </small>
-                <span className="mt-2 block font-serif text-2xl font-light">
-                  {e.university}
-                </span>
-              </div>
+              <Reveal delay={200}>
+                <Link
+                  to="/journey"
+                  className="mt-9 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+                >
+                  Explore full journey <span>↗</span>
+                </Link>
+              </Reveal>
+            </div>
+          </div>
+        </section>
 
-              <div>
-                <small className="block text-[.6rem] uppercase tracking-[.26em] text-gold">
-                  Graduation
-                </small>
-                <span className="mt-2 block font-serif text-2xl font-light">
-                  {e.year}
+        {/* VENTURES */}
+        <section
+          id="about-ventures"
+          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              number="05"
+              eyebrow="ENTREPRENEURSHIP"
+              title="Curiosity turned"
+              accent="into ideas."
+              description="A collection of venture names associated with my entrepreneurial interests."
+            />
+
+            <div className="grid gap-x-14 sm:grid-cols-2">
+              {ventures.map((name, index) => (
+                <Reveal key={name} delay={index * 60}>
+                  <div className="group flex items-center justify-between border-t border-line py-7">
+                    <div className="flex items-center gap-5">
+                      <span className="text-xs text-gold/60">
+                        0{index + 1}
+                      </span>
+                      <h3 className="font-serif text-xl font-light transition-colors duration-300 group-hover:text-gold md:text-2xl">
+                        {name}
+                      </h3>
+                    </div>
+
+                    <span className="text-lg text-ink/30 transition-all duration-300 group-hover:translate-x-2 group-hover:text-gold">
+                      ↗
+                    </span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <p className="mt-5 max-w-xl text-xs leading-6 text-ink/40">
+              Venture names are listed for reference. Individual roles,
+              ownership and operating status should be confirmed before
+              publication.
+            </p>
+
+            <Link
+              to="/ventures"
+              className="mt-8 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold hover:gap-6"
+            >
+              Explore ventures <span>↗</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* SKILLS */}
+        <section
+          id="about-capabilities"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionTitle
+              number="06"
+              eyebrow="CAPABILITIES"
+              title="Knowledge meets"
+              accent="practice."
+              description="Areas of knowledge and tools developed through academic learning and practical exposure."
+            />
+
+            <div className="grid gap-x-16 md:grid-cols-2">
+              {skills.map((skill, index) => (
+                <Reveal key={skill.number} delay={index * 80}>
+                  <div className="group border-t border-line py-9">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs tracking-widest text-gold">
+                        {skill.number}
+                      </span>
+                      <span className="h-px w-10 bg-gold/40 transition-all duration-500 group-hover:w-20" />
+                    </div>
+
+                    <h3 className="mt-6 font-serif text-2xl font-light transition-colors group-hover:text-gold md:text-3xl">
+                      {skill.title}
+                    </h3>
+
+                    <p className="mt-4 max-w-md text-sm leading-7 text-ink/55">
+                      {skill.description}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal delay={200}>
+              <div className="mt-16 border-l border-gold py-2 pl-7 md:ml-auto md:max-w-2xl">
+                <span className="text-[.65rem] uppercase tracking-[.22em] text-gold">
+                  Research in progress
                 </span>
+
+                <h3 className="mt-5 font-serif text-2xl font-light leading-snug md:text-3xl">
+                  Do Digital Payment Trails Reduce Credit Self-Rationing
+                  among Pakistani SMEs?
+                </h3>
+
+                <p className="mt-4 text-sm leading-7 text-ink/55">
+                  An unpublished research draft exploring the relationship
+                  between digital payment records and access to credit for
+                  small and medium-sized enterprises in Pakistan.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* INTERESTS */}
+        <section className="px-[clamp(22px,7vw,110px)] py-32 md:py-40">
+          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:gap-24">
+            <div>
+              <SectionTitle
+                number="07"
+                eyebrow="AREAS OF INTEREST"
+                title="Always"
+                accent="exploring."
+              />
+
+              <div className="flex flex-wrap gap-3">
+                {interests.map((item, index) => (
+                  <Reveal key={item} delay={index * 60}>
+                    <span className="inline-flex rounded-full border border-line px-5 py-3 text-xs text-ink/65 transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:text-gold">
+                      {item}
+                    </span>
+                  </Reveal>
+                ))}
               </div>
             </div>
-          </Reveal>
-        </section>
 
-        {/* INTERESTS & GOALS */}
-        <section
-          id="about-goals"
-          data-s
-          className="relative grid gap-16 px-[clamp(22px,6vw,96px)] py-28 md:grid-cols-2"
-        >
-          <div>
-            <Reveal>
-              <Eyebrow>V — Interests</Eyebrow>
-            </Reveal>
+            <div>
+              <SectionTitle
+                number="08"
+                eyebrow="LOOKING AHEAD"
+                title="The journey"
+                accent="continues."
+              />
 
-            <Reveal delay={100}>
-              <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.05]">
-                What I like to <em className="text-gold">explore.</em>
-              </h2>
-            </Reveal>
+              <Reveal delay={150}>
+                <p className="text-base leading-8 text-ink/60">
+                  My goal is to keep growing as a finance professional and
+                  entrepreneur: pursuing further study and research, building
+                  ventures that solve real problems, and collaborating with
+                  institutions, employers and partners who share a long-term
+                  view.
+                </p>
+              </Reveal>
 
-            <Reveal delay={200}>
-              <ul className="mt-8 flex flex-wrap gap-3">
-                {interests.map((t) => (
-                  <motion.li
-                    key={t}
-                    whileHover={reduce ? undefined : { y: -3 }}
-                    className="rounded-full border border-line px-5 py-2 text-[.8rem] transition-colors hover:border-gold hover:text-gold"
-                  >
-                    {t}
-                  </motion.li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-
-          <div>
-            <Reveal>
-              <Eyebrow>VI — Looking ahead</Eyebrow>
-            </Reveal>
-
-            <Reveal delay={100}>
-              <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.05]">
-                Where I am <em className="text-gold">heading.</em>
-              </h2>
-            </Reveal>
-
-            <Reveal delay={200}>
-              <p className="mt-8 text-[1.05rem] leading-[1.8] opacity-90">
-                My goal is to keep growing as a finance professional and
-                entrepreneur: pursuing further study and research, building
-                ventures that solve real problems, and collaborating with
-                institutions, employers and partners who share a long-term view.
-              </p>
-            </Reveal>
+              <Reveal delay={250}>
+                <Link
+                  to="/achievements"
+                  className="mt-8 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+                >
+                  Explore achievements <span>↗</span>
+                </Link>
+              </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* CLOSING CTA */}
+        {/* FINAL CTA */}
         <section
           id="about-cta"
-          data-s
-          className="relative overflow-hidden px-[clamp(22px,6vw,96px)] py-36 text-center"
+          className="relative overflow-hidden border-t border-line px-6 py-36 text-center md:py-44"
         >
-          <Float className="left-[10%] top-[20%]" delay={0.5} rotate={25}>
-            <div className="h-8 w-8 rotate-45 border border-gold/50" />
-          </Float>
+          <motion.div
+            aria-hidden
+            animate={reduce ? undefined : { rotate: 360 }}
+            transition={{ duration: 80, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/[0.08]"
+          />
 
-          <Float className="bottom-[18%] right-[12%]" delay={2} rotate={-20}>
-            <div className="h-16 w-16 rounded-full border border-gold/30" />
-          </Float>
+          <div className="relative mx-auto max-w-4xl">
+            <Reveal>
+              <Eyebrow>THE NEXT CHAPTER</Eyebrow>
+            </Reveal>
 
-          <Reveal>
-            <h2 className="mx-auto max-w-[820px] font-serif text-[clamp(2.2rem,5.5vw,5rem)] font-light leading-[1] tracking-[-.02em]">
-              Let's build something{' '}
-              <em className="text-gold">worthwhile</em> together.
-            </h2>
-          </Reveal>
+            <Reveal delay={100}>
+              <h2 className="mt-8 font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-light leading-[1] tracking-[-.04em]">
+                Let's make
+                <br />
+                <em className="text-gold">ideas happen.</em>
+              </h2>
+            </Reveal>
 
-          <Reveal delay={150}>
-            <Link
-              to="/contact"
-              className="mt-10 inline-flex items-center gap-4 rounded-full bg-gold px-8 py-3.5 text-[.7rem] uppercase tracking-[.22em] text-bg transition-all duration-300 hover:gap-6 hover:opacity-90"
-            >
-              Get in touch
-              <span>→</span>
-            </Link>
-          </Reveal>
+            <Reveal delay={200}>
+              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-ink/55">
+                Open to meaningful conversations, fresh perspectives and
+                opportunities to build something worthwhile.
+              </p>
+            </Reveal>
+
+            <Reveal delay={300}>
+              <Link
+                to="/contact"
+                className="mt-10 inline-flex items-center gap-5 rounded-full bg-gold px-9 py-4 text-[.68rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-7"
+              >
+                Start a conversation <span>↗</span>
+              </Link>
+            </Reveal>
+          </div>
         </section>
       </main>
 

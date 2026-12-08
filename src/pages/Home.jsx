@@ -1,13 +1,12 @@
-
 import { useCallback, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 
 // import Loaderr from '../components/Loaderr'
-import PointCloud from '../components/PointCloud'
+// import PointCloud from '../components/PointCloud'   // coin / dots background (disabled)
 import Footer from '../components/Footer'
 
 import Hero from '../sections/Hero'
-import About from '../sections/About'
+// import About from '../sections/About'
 import Journey from '../sections/Journey'
 import Ventures from '../sections/Ventures'
 import Achievements from '../sections/Achievements'
@@ -27,13 +26,12 @@ export default function Home() {
         {!ready && <Loaderr onDone={done} />}
       </AnimatePresence> */}
 
-      {/* Existing Website Background */}
-      <PointCloud ready={ready} />
+      {/* Dots / coin background (disabled) */}
+      {/* <PointCloud ready={ready} /> */}
 
-      {/* Existing Home Page */}
       <main className="relative z-[2]">
         <Hero ready={ready} />
-        <About />
+        {/* <About /> */}
         <Journey />
         <Ventures />
         <Achievements />

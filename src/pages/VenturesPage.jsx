@@ -1,491 +1,661 @@
-
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion'
 import Eyebrow from '../components/Eyebrow'
 import Footer from '../components/Footer'
 
 const ease = [0.22, 1, 0.36, 1]
 
+/* ------------------------------------------------------------------ */
+/* Data (unchanged: fill the empty fields whenever details are ready)  */
+/* ------------------------------------------------------------------ */
+
+const empty = {
+  description: '',
+  problem: '',
+  solution: '',
+  vision: '',
+  mission: '',
+  role: '',
+  products: [],
+  businessModel: '',
+  milestones: [],
+  images: [],
+  documents: [],
+}
+
 const ventures = [
-  {
-    id: 'easyhoja',
-    number: '01',
-    name: 'EasyHoja',
-    category: 'Digital Venture',
-    icon: 'layers',
-    keyword: 'DIGITAL',
-    description:
-      'An entrepreneurial initiative included in the portfolio. Its concept, services and operational details are awaiting confirmation.',
-    role: 'Owner’s role to be confirmed.',
-    website: 'https://www.easyhoja.com',
-  },
-  {
-    id: 'skill-seeva',
-    number: '02',
-    name: 'Skill Seeva',
-    category: 'Skills & Development',
-    icon: 'graduation',
-    keyword: 'LEARNING',
-    description:
-      'An initiative included in the entrepreneurial portfolio. Its purpose, activities and development details are awaiting confirmation.',
-    role: 'Owner’s role to be confirmed.',
-   website: 'https://www.skillseeva.com',
-  },
-  {
-    id: 'falaflow',
-    number: '03',
-    name: 'Falaflow',
-    category: 'Innovation',
-    icon: 'activity',
-    keyword: 'INNOVATION',
-    description:
-      'A venture listed in the portfolio. Its concept, activities and current status require confirmation.',
-    role: 'Owner’s role to be confirmed.',
-    website: 'https://www.falahflow.com',
-  },
-  {
-    id: 'pakistan-legend-community',
-    number: '04',
-    name: 'Pakistan Legend Community',
-    category: 'Community Initiative',
-    icon: 'users',
-    keyword: 'COMMUNITY',
-    description:
-      'A community initiative listed in the portfolio. Its structure, activities and organizational details need verification.',
-    role: 'Owner’s role and legal relationship to be confirmed.',
-    website: 'https://www.plcpvt.com',
-  },
-  {
-    id: 'vishdrop',
-    number: '05',
-    name: 'Vishdrop',
-    category: 'Emerging Venture',
-    icon: 'spark',
-    keyword: 'POSSIBILITY',
-    description:
-      'An initiative included in the portfolio. Its purpose and operational details are pending confirmation.',
-    role: 'Owner’s role to be confirmed.',
-    website: 'https://www.wishesdrop.com',
-  },
-  {
-    id: 'borders-pk',
-    number: '06',
-    name: 'Borders.pk',
-    category: 'Digital Platform',
-    icon: 'globe',
-    keyword: 'GLOBAL',
-    description:
-      'A venture listed in the portfolio. Its focus, services and current operational status need confirmation.',
-    role: 'Owner’s role to be confirmed.',
-    website: 'https://www.botters.pk',
-  },
+  { id: 'easyhoja', number: '01', name: 'EasyHoja', website: 'https://www.easyhoja.com', ...empty },
+  { id: 'skill-seeva', number: '02', name: 'Skill Seeva', website: 'https://www.skillseeva.com', ...empty },
+  { id: 'falaflow', number: '03', name: 'Falaflow', website: 'https://www.falahflow.com', ...empty },
+  { id: 'plc', number: '04', name: 'Pakistan Legend Community', website: 'https://www.plcpvt.com', ...empty },
+  { id: 'Wishdrop', number: '05', name: 'Wishdrop', website: 'https://www.wishesdrop.com', ...empty },
+  { id: 'Botters.pk', number: '06', name: 'Botters.pk', website: 'https://www.botters.pk', ...empty },
 ]
 
-function VentureIcon({ type, className = '' }) {
-  const paths = {
-    layers: (
-      <>
-        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-        <path d="m3 12 9 5 9-5" />
-        <path d="m3 16 9 5 9-5" />
-      </>
-    ),
-    graduation: (
-      <>
-        <path d="m2 10 10-5 10 5-10 5-10-5Z" />
-        <path d="M6 12v5c3 2 9 2 12 0v-5" />
-        <path d="M22 10v6" />
-      </>
-    ),
-    activity: <path d="M3 12h4l3-8 4 16 3-8h4" />,
-    users: (
-      <>
-        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-        <circle cx="10" cy="7" r="4" />
-        <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </>
-    ),
-    spark: (
-      <>
-        <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" />
-        <path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z" />
-      </>
-    ),
-    globe: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18" />
-        <path d="M12 3a15 15 0 0 1 0 18" />
-        <path d="M12 3a15 15 0 0 0 0 18" />
-      </>
-    ),
-  }
+const hasContent = (value) => {
+  if (Array.isArray(value)) return value.length > 0
+  return Boolean(value && value.trim())
+}
 
+/* ------------------------------------------------------------------ */
+/* Shared animation helpers                                            */
+/* (in-view triggers sit on a stable wrapper, never on a clipped one)  */
+/* ------------------------------------------------------------------ */
+
+function Reveal({ children, delay = 0, className = '' }) {
+  const reduce = useReducedMotion()
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+    <motion.div
       className={className}
-      aria-hidden="true"
+      initial={reduce ? false : { opacity: 0, y: 36, filter: 'blur(8px)' }}
+      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.9, delay, ease }}
     >
-      {paths[type] || paths.spark}
-    </svg>
+      {children}
+    </motion.div>
   )
 }
 
-function VentureCard({ item, index }) {
-  const reduceMotion = useReducedMotion()
+function MaskLine({ children, delay = 0, className = '', inView = false }) {
+  const reduce = useReducedMotion()
+  const ref = useRef(null)
+  const seen = useInView(ref, { once: true, amount: 0.3 })
+  const show = inView ? seen : true
+  return (
+    <span ref={ref} className="block overflow-hidden pb-[0.1em]">
+      <motion.span
+        className={`block ${className}`}
+        initial={reduce ? false : { y: '112%', rotate: 3 }}
+        animate={show ? { y: 0, rotate: 0 } : { y: '112%', rotate: 3 }}
+        transition={{ duration: 1.1, delay, ease }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  )
+}
+
+function Shimmer({ children }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.span
+      className="bg-clip-text text-transparent"
+      style={{
+        backgroundImage: 'linear-gradient(90deg,#C9A45C 0%,#F3E3B8 50%,#C9A45C 100%)',
+        backgroundSize: '200% 100%',
+      }}
+      animate={reduce ? {} : { backgroundPosition: ['0% 0%', '200% 0%'] }}
+      transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
+    >
+      {children}
+    </motion.span>
+  )
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 })
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed left-0 right-0 top-0 z-50 h-[2px] origin-left bg-gradient-to-r from-gold/0 via-gold to-gold/70"
+    />
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero orbit: six ventures on a ring, hover to read the name          */
+/* ------------------------------------------------------------------ */
+
+function HeroOrbit() {
+  const reduce = useReducedMotion()
+  const [hover, setHover] = useState(null)
+  const current = hover !== null ? ventures[hover] : null
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{
-        duration: reduceMotion ? 0 : 0.8,
-        delay: reduceMotion ? 0 : (index % 3) * 0.12,
-        ease,
-      }}
-      whileHover={reduceMotion ? {} : { y: -8 }}
-      className="group relative flex min-h-[390px] flex-col overflow-hidden border border-[#D8B878]/15 bg-[#151515] p-7 transition-colors duration-500 hover:border-[#D8B878]/50 md:p-9"
-    >
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#D8B878]/[0.06] blur-[85px] transition-all duration-700 group-hover:bg-[#D8B878]/[0.14]" />
-
-      <div className="relative flex items-center justify-between">
-        <span className="font-serif text-5xl text-[#D8B878]/25 transition-colors duration-500 group-hover:text-[#D8B878]/55">
-          {item.number}
-        </span>
-
-        <span className="border border-white/10 px-3 py-2 text-[8px] uppercase tracking-[0.2em] text-white/45">
-          {item.category}
-        </span>
-      </div>
-
-      <div className="relative my-9 flex items-center gap-5">
+    <div className="mx-auto aspect-square w-full max-w-[470px] p-4">
+      <div className="relative h-full w-full">
         <motion.div
-          whileHover={reduceMotion ? {} : { rotate: 8, scale: 1.08 }}
-          transition={{ duration: 0.4 }}
-          className="flex h-[76px] w-[76px] shrink-0 items-center justify-center border border-[#D8B878]/25 bg-[#D8B878]/[0.06] text-[#D8B878] shadow-[0_0_30px_rgba(216,184,120,0.04)] transition-all duration-500 group-hover:border-[#D8B878]/50 group-hover:shadow-[0_0_35px_rgba(216,184,120,0.12)]"
+          aria-hidden="true"
+          className="absolute inset-[12%] rounded-full bg-gold/[0.1] blur-[60px]"
+          animate={reduce ? {} : { scale: [1, 1.18, 1], opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        />
+
+        <motion.div
+          aria-hidden="true"
+          className="absolute inset-[6%] rounded-full border border-dashed border-gold/35"
+          animate={reduce ? {} : { rotate: 360 }}
+          transition={{ duration: 80, repeat: Infinity, ease: 'linear' }}
+        />
+        <div aria-hidden="true" className="absolute inset-[24%] rounded-full border border-line" />
+
+        <motion.div
+          aria-hidden="true"
+          className="absolute inset-[24%] rounded-full"
+          animate={reduce ? {} : { rotate: -360 }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
         >
-          <VentureIcon type={item.icon} className="h-9 w-9" />
+          <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_16px_5px_rgba(201,164,92,0.55)]" />
         </motion.div>
 
-        <div>
-          <p className="text-[9px] tracking-[0.25em] text-[#D8B878]">
-            {item.keyword}
-          </p>
-          <div className="mt-3 h-px w-12 bg-[#D8B878]/40 transition-all duration-500 group-hover:w-20 group-hover:bg-[#D8B878]" />
+        {/* centre */}
+        <div className="absolute inset-[31%] z-10 flex items-center justify-center rounded-full border border-gold/40 bg-bg/85 text-center shadow-[0_0_50px_rgba(201,164,92,0.15)] backdrop-blur-xl">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current ? current.id : 'all'}
+              initial={reduce ? false : { opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? {} : { opacity: 0, scale: 1.08 }}
+              transition={{ duration: 0.3, ease }}
+              className="px-3"
+            >
+              {current ? (
+                <>
+                  <span className="text-[10px] tracking-[0.25em] text-gold">{current.number}</span>
+                  <span className="mt-1 block font-serif text-base leading-tight text-ink sm:text-lg">
+                    {current.name}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="block font-serif text-5xl leading-none text-gold sm:text-6xl">
+                    {String(ventures.length).padStart(2, '0')}
+                  </span>
+                  <span className="mt-2 block text-[9px] uppercase tracking-[0.28em] text-mute">Ventures</span>
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
+
+        {/* six nodes */}
+        {ventures.map((v, i) => {
+          const angle = (i * 60 - 90) * (Math.PI / 180)
+          const left = 50 + 44 * Math.cos(angle)
+          const top = 50 + 44 * Math.sin(angle)
+          const on = hover === i
+          return (
+            <div
+              key={v.id}
+              className="absolute z-20 -translate-x-1/2 -translate-y-1/2"
+              style={{ left: `${left}%`, top: `${top}%` }}
+            >
+              <motion.a
+                href={`#${v.id}`}
+                aria-label={v.name}
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(i)}
+                onBlur={() => setHover(null)}
+                initial={reduce ? false : { scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                whileHover={reduce ? {} : { scale: 1.18 }}
+                transition={{ delay: 0.6 + i * 0.1, type: 'spring', stiffness: 240, damping: 16 }}
+                className={`relative flex h-11 w-11 items-center justify-center rounded-full border text-xs transition-colors duration-300 sm:h-12 sm:w-12 sm:text-sm ${
+                  on
+                    ? 'border-gold bg-gold text-bg shadow-[0_0_28px_rgba(201,164,92,0.5)]'
+                    : 'border-gold/40 bg-bg text-gold'
+                }`}
+              >
+                {on && !reduce && (
+                  <motion.span
+                    className="absolute inset-0 rounded-full border border-gold"
+                    animate={{ scale: [1, 1.8], opacity: [0.7, 0] }}
+                    transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
+                  />
+                )}
+                <span className="relative">{v.number}</span>
+              </motion.a>
+            </div>
+          )
+        })}
       </div>
-
-      <div className="relative mt-auto">
-        <h3 className="font-serif text-3xl leading-tight text-[#F4F0E8] transition-colors duration-300 group-hover:text-[#D8B878] md:text-4xl">
-          {item.name}
-        </h3>
-
-        <p className="mt-4 max-w-sm text-xs leading-7 text-[#AAA49A]">
-          {item.description}
-        </p>
-
-        <a
-          href={`#${item.id}`}
-          className="mt-8 inline-flex items-center gap-4 border-b border-[#D8B878]/50 pb-3 text-[9px] uppercase tracking-[0.22em] text-[#D8B878] transition-all duration-300 hover:gap-6 hover:border-[#D8B878]"
-        >
-          Discover venture <span>↗</span>
-        </a>
-      </div>
-    </motion.article>
+    </div>
   )
 }
 
-function VentureProfile({ item, index }) {
-  const reduceMotion = useReducedMotion()
-  const reverse = index % 2 !== 0
+/* ------------------------------------------------------------------ */
+/* Ticker + list rows                                                  */
+/* ------------------------------------------------------------------ */
 
-  const details = [
-    {
-      number: '01',
-      title: 'The Concept',
-      text: 'The venture’s background and concept will be presented here once confirmed.',
-    },
-    {
-      number: '02',
-      title: 'The Purpose',
-      text: 'Its objectives and intended audience will be added after verification.',
-    },
-    {
-      number: '03',
-      title: 'The Contribution',
-      text: item.role,
-    },
-    {
-      number: '04',
-      title: 'The Progress',
-      text: 'Verified milestones, achievements and current status will be added here.',
-    },
+function Ticker() {
+  const reduce = useReducedMotion()
+  return (
+    <div className="overflow-hidden border-y border-line py-6" aria-hidden="true">
+      <motion.div
+        className="flex w-max items-center gap-10 whitespace-nowrap"
+        animate={reduce ? {} : { x: ['0%', '-50%'] }}
+        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+      >
+        {[0, 1].map((k) => (
+          <div key={k} className="flex items-center gap-10">
+            {ventures.map((v) => (
+              <span key={v.id} className="flex items-center gap-10">
+                <span
+                  className="font-serif text-4xl italic text-transparent md:text-6xl"
+                  style={{ WebkitTextStroke: '1px rgba(201,164,92,.5)' }}
+                >
+                  {v.name}
+                </span>
+                <span className="text-gold">✳</span>
+              </span>
+            ))}
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  )
+}
+
+function VentureRow({ item, index }) {
+  return (
+    <Reveal delay={(index % 2) * 0.1}>
+      <a
+        href={`#${item.id}`}
+        className="group relative flex items-center gap-5 overflow-hidden border-b border-line px-2 py-7 focus-visible:outline focus-visible:outline-1 focus-visible:outline-gold"
+      >
+        <span className="absolute inset-0 origin-left scale-x-0 bg-gold/[0.07] transition-transform duration-500 ease-out group-hover:scale-x-100" />
+        <span className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-gold transition-transform duration-700 ease-out group-hover:scale-x-100" />
+        <span className="relative font-serif text-sm text-gold/60">{item.number}</span>
+        <span className="relative min-w-0 flex-1 font-serif text-xl text-ink transition-all duration-500 group-hover:translate-x-3 group-hover:text-gold md:text-3xl">
+          {item.name}
+        </span>
+        <span className="relative flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold transition-all duration-500 group-hover:rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-bg">
+          ↗
+        </span>
+      </a>
+    </Reveal>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Profiles                                                            */
+/* ------------------------------------------------------------------ */
+
+function ProfileSection({ title, content, index }) {
+  if (!hasContent(content)) return null
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.7, delay: index * 0.05, ease }}
+      className="border-t border-line py-6"
+    >
+      <h4 className="text-[10px] uppercase tracking-[0.22em] text-gold">{title}</h4>
+      {Array.isArray(content) ? (
+        <ul className="mt-4 space-y-3">
+          {content.map((entry, i) => (
+            <li key={`${title}-${i}`} className="flex items-start gap-3 text-sm leading-7 text-mute">
+              <span className="mt-3 h-1 w-1 shrink-0 rounded-full bg-gold" />
+              {entry}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-3 text-sm leading-8 text-mute">{content}</p>
+      )}
+    </motion.div>
+  )
+}
+
+function PendingPanel() {
+  const reduce = useReducedMotion()
+  const rows = [
+    ['Overview', 'What this venture is and does'],
+    ['Problem & Solution', 'The gap it addresses and how'],
+    ['Vision & Mission', 'Where it is headed and why'],
+    ['Products & Progress', 'What has been built so far'],
   ]
+  return (
+    <div className="relative overflow-hidden border border-line">
+      <p className="border-b border-line px-6 py-4 text-[10px] uppercase tracking-[0.22em] text-gold md:px-8">
+        Profile information
+      </p>
+      {rows.map(([title, hint], i) => (
+        <motion.div
+          key={title}
+          initial={reduce ? false : { opacity: 0, x: 24 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, delay: i * 0.1, ease }}
+          className="flex items-center justify-between gap-4 border-b border-line px-6 py-5 last:border-b-0 md:px-8"
+        >
+          <div>
+            <p className="font-serif text-xl text-ink md:text-2xl">{title}</p>
+            <p className="mt-1 text-xs text-mute">{hint}</p>
+          </div>
+          <span className="flex shrink-0 items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-gold">
+            <motion.span
+              className="h-1.5 w-1.5 rounded-full bg-gold"
+              animate={reduce ? {} : { opacity: [0.3, 1, 0.3] }}
+              transition={{ duration: 2, repeat: Infinity, delay: i * 0.3 }}
+            />
+            To be added
+          </span>
+        </motion.div>
+      ))}
+      {!reduce && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-gold/[0.07] to-transparent"
+          animate={{ x: ['-150%', '450%'] }}
+          transition={{ duration: 3.2, repeat: Infinity, repeatDelay: 1.5, ease: 'easeInOut' }}
+        />
+      )}
+    </div>
+  )
+}
+
+function VentureProfile({ item }) {
+  const sections = [
+    { title: 'Overview', content: item.description },
+    { title: 'Problem', content: item.problem },
+    { title: 'Solution', content: item.solution },
+    { title: 'Vision', content: item.vision },
+    { title: 'Mission', content: item.mission },
+    { title: "Owner's Role", content: item.role },
+    { title: 'Products & Services', content: item.products },
+    { title: 'Business Model', content: item.businessModel },
+    { title: 'Milestones & Progress', content: item.milestones },
+  ]
+  const hasDetails = sections.some((s) => hasContent(s.content))
 
   return (
-    <motion.article
-      id={item.id}
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ duration: reduceMotion ? 0 : 0.8, ease }}
-      className="scroll-mt-28 border-t border-white/10 py-16 md:py-24"
-    >
-      <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <div className={reverse ? 'lg:order-2' : 'lg:order-1'}>
-          <div className="flex h-20 w-20 items-center justify-center border border-[#D8B878]/25 bg-[#D8B878]/[0.06] text-[#D8B878]">
-            <VentureIcon type={item.icon} className="h-10 w-10" />
-          </div>
+    <article id={item.id} className="relative scroll-mt-28 border-t border-line py-16 md:py-24">
+      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        {/* identity */}
+        <div className="relative">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 right-0 select-none font-serif text-[8rem] leading-none text-transparent md:text-[11rem]"
+            style={{ WebkitTextStroke: '1px rgba(201,164,92,.16)' }}
+          >
+            {item.number}
+          </span>
 
-          <p className="mt-8 text-[9px] uppercase tracking-[0.25em] text-[#D8B878]">
-            {item.number} / {item.category}
-          </p>
+          <Reveal className="relative">
+            <span className="inline-flex items-center gap-3 rounded-full border border-gold/40 px-4 py-2 text-[10px] uppercase tracking-[0.25em] text-gold">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              Venture {item.number} / {String(ventures.length).padStart(2, '0')}
+            </span>
+          </Reveal>
 
-          <h2 className="mt-4 break-words font-serif text-4xl leading-tight text-[#F4F0E8] md:text-6xl">
-            {item.name}
+          <h2 className="relative mt-8 break-words font-serif text-4xl leading-[1.08] tracking-tight md:text-6xl">
+            <MaskLine inView>{item.name}</MaskLine>
           </h2>
 
-          <p className="mt-6 max-w-md text-sm leading-8 text-[#AAA49A]">
-            {item.description}
-          </p>
-
-          <div className="mt-9 border-l border-[#D8B878]/60 pl-5">
-            <p className="text-[9px] uppercase tracking-[0.2em] text-[#D8B878]">
-              Owner’s Role
+          <Reveal delay={0.1} className="relative">
+            <p className="mt-5 max-w-md text-sm leading-8 text-mute">
+              {hasContent(item.description)
+                ? item.description
+                : 'The venture profile will be expanded with verified information and approved brand content.'}
             </p>
-            <p className="mt-3 text-sm leading-7 text-[#AAA49A]">
-              {item.role}
-            </p>
-          </div>
 
-          {item.website ? (
-            <a
-              href={item.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-9 inline-flex items-center gap-3 border-b border-[#D8B878]/60 pb-3 text-[9px] uppercase tracking-[0.2em] text-[#D8B878] transition-all hover:gap-5"
-            >
-              Visit Official Website <span>↗</span>
-            </a>
+            {hasContent(item.role) && (
+              <div className="mt-8 border-l border-gold/60 pl-5">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-gold">Owner’s Role</p>
+                <p className="mt-3 text-sm leading-7 text-mute">{item.role}</p>
+              </div>
+            )}
+
+            {item.website && (
+              <a
+                href={item.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative mt-9 inline-flex items-center gap-4 overflow-hidden border border-gold/60 px-6 py-3.5 text-[11px] uppercase tracking-[0.2em] text-gold transition-colors duration-500 hover:text-bg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
+                <span className="relative">Visit website</span>
+                <span className="relative transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">↗</span>
+              </a>
+            )}
+
+            <p className="mt-4 max-w-sm text-[10px] leading-5 text-ink/30">
+              Website links are provisional and should be verified before publication.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* information */}
+        <div>
+          {hasDetails ? (
+            sections.map((s, i) => <ProfileSection key={s.title} title={s.title} content={s.content} index={i} />)
           ) : (
-            <p className="mt-9 text-[9px] uppercase tracking-[0.15em] text-white/30">
-              Official website link pending confirmation
-            </p>
+            <Reveal>
+              <PendingPanel />
+            </Reveal>
+          )}
+
+          {item.images.length > 0 && (
+            <div className="mt-10">
+              <h3 className="mb-5 text-[10px] uppercase tracking-[0.22em] text-gold">Venture gallery</h3>
+              <div className="grid grid-cols-2 gap-4">
+                {item.images.map((image, i) => (
+                  <Reveal key={i} delay={i * 0.08}>
+                    <div className="group overflow-hidden border border-line">
+                      <img
+                        src={image.src}
+                        alt={image.alt}
+                        loading="lazy"
+                        className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {item.documents.length > 0 && (
+            <div className="mt-10 border-t border-line pt-6">
+              <h3 className="text-[10px] uppercase tracking-[0.22em] text-gold">Relevant documentation</h3>
+              <div className="mt-5 space-y-4">
+                {item.documents.map((doc, i) => (
+                  <a
+                    key={i}
+                    href={doc.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-4 text-sm text-mute transition-colors hover:text-gold"
+                  >
+                    <span>{doc.title}</span>
+                    <span>↗</span>
+                  </a>
+                ))}
+              </div>
+            </div>
           )}
         </div>
-
-        <div
-          className={`grid gap-4 sm:grid-cols-2 ${
-            reverse ? 'lg:order-1' : 'lg:order-2'
-          }`}
-        >
-          {details.map((detail, detailIndex) => (
-            <motion.div
-              key={detail.number}
-              initial={{ opacity: 0, y: reduceMotion ? 0 : 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: reduceMotion ? 0 : 0.6,
-                delay: reduceMotion ? 0 : detailIndex * 0.1,
-                ease,
-              }}
-              whileHover={reduceMotion ? {} : { y: -5 }}
-              className="group border border-white/[0.08] bg-[#151515] p-7 transition-colors duration-500 hover:border-[#D8B878]/40 md:p-8"
-            >
-              <span className="text-[10px] tracking-[0.2em] text-[#D8B878]">
-                {detail.number}
-              </span>
-
-              <h3 className="mt-6 font-serif text-2xl text-[#F4F0E8] transition-colors duration-300 group-hover:text-[#D8B878]">
-                {detail.title}
-              </h3>
-
-              <p className="mt-4 text-xs leading-7 text-[#AAA49A]">
-                {detail.text}
-              </p>
-
-              <div className="mt-7 h-px w-8 bg-[#D8B878]/40 transition-all duration-500 group-hover:w-16 group-hover:bg-[#D8B878]" />
-            </motion.div>
-          ))}
-        </div>
       </div>
-    </motion.article>
+    </article>
   )
 }
 
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
+
 export default function VenturesPage() {
-  const reduceMotion = useReducedMotion()
+  const reduce = useReducedMotion()
 
   return (
-    <div className="min-h-screen overflow-hidden bg-[#0D0D0D] text-[#F4F0E8]">
+    <div className="min-h-screen overflow-x-clip bg-bg text-ink">
+      <ScrollProgress />
+
       <main>
-        {/* Hero */}
-        <section className="relative flex min-h-[82vh] items-center overflow-hidden px-6 pb-20 pt-32 md:px-12 lg:px-20">
-          <div className="pointer-events-none absolute -right-40 top-0 h-[550px] w-[550px] rounded-full bg-[#D8B878]/[0.07] blur-[130px]" />
-          <div className="pointer-events-none absolute -bottom-40 left-0 h-[450px] w-[450px] rounded-full bg-[#D8B878]/[0.035] blur-[120px]" />
+        {/* HERO */}
+        <section className="relative flex min-h-[88vh] items-center px-6 pb-20 pt-32 md:px-12 lg:px-20">
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-0 h-[520px] w-[520px] rounded-full bg-gold/[0.06] blur-[130px]"
+            animate={reduce ? {} : { x: [0, -60, 0], y: [0, 40, 0] }}
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          />
 
           <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-            <motion.div
-              initial={{ opacity: 0, y: 35 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease }}
-            >
-              <Eyebrow>IDEAS · INITIATIVES · POSSIBILITIES</Eyebrow>
+            <div>
+              <Reveal>
+                <Eyebrow>ENTREPRENEURSHIP · INNOVATION · INITIATIVES</Eyebrow>
+              </Reveal>
 
-              <h1 className="mt-8 font-serif text-6xl leading-[1.04] md:text-8xl xl:text-9xl">
-                Beyond
-                <br />
-                <span className="text-[#D8B878]">the idea.</span>
+              <h1 className="mt-8 font-serif text-6xl leading-[1.02] tracking-tight md:text-8xl xl:text-9xl">
+                <MaskLine delay={0.1}>Beyond</MaskLine>
+                <MaskLine delay={0.25}>
+                  <Shimmer>the idea.</Shimmer>
+                </MaskLine>
               </h1>
 
-              <p className="mt-9 max-w-lg text-sm leading-8 text-[#AAA49A] md:text-base">
-                A collection of entrepreneurial initiatives, evolving
-                concepts and possibilities — each representing a different
-                chapter in the journey of building something meaningful.
-              </p>
+              <motion.p
+                initial={reduce ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.7, ease }}
+                className="mt-8 max-w-xl text-sm leading-8 text-mute md:text-base"
+              >
+                Ventures and initiatives built by M Asif Sahil: proof that
+                interest in entrepreneurship, business development and
+                innovation can become real work.
+              </motion.p>
 
-              <a
+              <motion.a
                 href="#venture-collection"
-                className="mt-10 inline-flex items-center gap-4 border-b border-[#D8B878]/60 pb-3 text-[10px] uppercase tracking-[0.22em] text-[#D8B878] transition-all hover:gap-6"
+                initial={reduce ? false : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.9, ease }}
+                className="group mt-10 inline-flex items-center gap-4 border-b border-gold/60 pb-3 text-[11px] uppercase tracking-[0.22em] text-gold"
               >
-                Explore the ventures <span>↓</span>
-              </a>
-            </motion.div>
+                Explore ventures
+                <motion.span
+                  animate={reduce ? {} : { y: [0, 6, 0] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                  ↓
+                </motion.span>
+              </motion.a>
+            </div>
 
-            {/* Animated visual */}
             <motion.div
-              initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.85 }}
+              initial={reduce ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1.2, delay: 0.2, ease }}
-              className="relative mx-auto flex aspect-square w-full max-w-[470px] items-center justify-center"
+              transition={{ duration: 1.2, delay: 0.3, ease }}
             >
-              <div className="absolute inset-[7%] rounded-full border border-[#D8B878]/20" />
-              <div className="absolute inset-[19%] rounded-full border border-[#D8B878]/10" />
-              <div className="absolute inset-[31%] rounded-full border border-white/10" />
-
-              <motion.div
-                animate={reduceMotion ? {} : { rotate: 360 }}
-                transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-[7%] rounded-full"
-              >
-                <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-[#D8B878] shadow-[0_0_22px_5px_rgba(216,184,120,0.35)]" />
-              </motion.div>
-
-              <motion.div
-                animate={reduceMotion ? {} : { rotate: -360 }}
-                transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-[19%] rounded-full"
-              >
-                <span className="absolute right-[6%] top-[20%] h-2.5 w-2.5 rounded-full bg-[#D8B878]/70 shadow-[0_0_15px_rgba(216,184,120,0.4)]" />
-              </motion.div>
-
-              <motion.div
-                animate={reduceMotion ? {} : { y: [0, -12, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="relative z-10 flex h-36 w-36 flex-col items-center justify-center rounded-full border border-[#D8B878]/40 bg-[#171717] shadow-[0_0_80px_rgba(216,184,120,0.10)] md:h-48 md:w-48"
-              >
-                <VentureIcon type="spark" className="h-12 w-12 text-[#D8B878]" />
-                <span className="mt-5 text-[9px] uppercase tracking-[0.3em] text-white/65">
-                  The vision
-                </span>
-                <span className="mt-2 text-[8px] uppercase tracking-[0.2em] text-[#D8B878]">
-                  Think · Create · Build
-                </span>
-              </motion.div>
-
-              <span className="absolute left-[9%] top-[27%] text-[9px] uppercase tracking-[0.25em] text-[#D8B878]/70">
-                THINK
-              </span>
-              <span className="absolute bottom-[25%] right-[2%] text-[9px] uppercase tracking-[0.25em] text-[#D8B878]">
-                CREATE
-              </span>
-              <span className="absolute bottom-[7%] left-[28%] text-[9px] uppercase tracking-[0.25em] text-white/40">
-                BUILD
-              </span>
+              <HeroOrbit />
             </motion.div>
           </div>
         </section>
 
-        {/* Collection */}
-        <section
-          id="venture-collection"
-          className="scroll-mt-24 px-6 pb-28 md:px-12 lg:px-20"
-        >
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-14 flex flex-col justify-between gap-6 border-b border-white/10 pb-8 md:flex-row md:items-end">
-              <div>
-                <Eyebrow>THE VENTURE COLLECTION</Eyebrow>
-                <h2 className="mt-5 font-serif text-4xl md:text-6xl">
-                  Ideas into
-                  <br />
-                  <span className="text-[#D8B878]">action.</span>
-                </h2>
-              </div>
+        <Ticker />
 
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#D8B878]">
-                06 Initiatives · Explore below
-              </p>
+        {/* INTRO */}
+        <section className="px-6 py-24 md:px-12 md:py-32 lg:px-20">
+          <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-center">
+            <Reveal>
+              <Eyebrow>INDEPENDENT INITIATIVES</Eyebrow>
+            </Reveal>
+
+            <div>
+              <h2 className="max-w-3xl font-serif text-3xl leading-snug tracking-tight md:text-5xl">
+                <MaskLine inView>Different ideas.</MaskLine>
+                <MaskLine inView delay={0.12} className="text-gold">
+                  Different journeys.
+                </MaskLine>
+              </h2>
+              <Reveal delay={0.2}>
+                <p className="mt-6 max-w-2xl text-sm leading-8 text-mute">
+                  Each venture has its own identity, direction and story.
+                  Open a profile below for verified details on its purpose,
+                  work and progress.
+                </p>
+              </Reveal>
             </div>
+          </div>
+        </section>
 
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* COLLECTION */}
+        <section id="venture-collection" className="scroll-mt-24 px-6 pb-24 md:px-12 lg:px-20">
+          <div className="mx-auto max-w-7xl">
+            <Reveal>
+              <Eyebrow>THE VENTURE COLLECTION</Eyebrow>
+              <div className="mt-5 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+                <h2 className="font-serif text-4xl tracking-tight md:text-6xl">
+                  Selected <span className="text-gold">ventures.</span>
+                </h2>
+                <p className="text-[10px] uppercase tracking-[0.2em] text-gold">
+                  {String(ventures.length).padStart(2, '0')} profiles
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="mt-10 grid gap-x-12 border-t border-line md:grid-cols-2">
               {ventures.map((item, index) => (
-                <VentureCard key={item.id} item={item} index={index} />
+                <VentureRow key={item.id} item={item} index={index} />
               ))}
             </div>
           </div>
         </section>
 
-        {/* Alternating venture profiles */}
-        <section className="px-6 pb-24 md:px-12 lg:px-20">
+        {/* PROFILES */}
+        <section className="px-6 pb-20 md:px-12 lg:px-20">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-12 border-t border-white/10 pt-12">
-              <Eyebrow>BEHIND EVERY IDEA</Eyebrow>
-              <h2 className="mt-5 font-serif text-4xl md:text-6xl">
-                The stories behind them.
+            <Reveal className="mb-4">
+              <Eyebrow>INDIVIDUAL PROFILES</Eyebrow>
+              <h2 className="mt-5 font-serif text-4xl tracking-tight md:text-6xl">
+                Behind each <span className="text-gold">venture.</span>
               </h2>
-              <p className="mt-5 max-w-xl text-sm leading-8 text-[#AAA49A]">
-                Explore each initiative and its developing story.
-              </p>
-            </div>
+            </Reveal>
 
-            {ventures.map((item, index) => (
-              <VentureProfile
-                key={item.id}
-                item={item}
-                index={index}
-              />
+            {ventures.map((item) => (
+              <VentureProfile key={item.id} item={item} />
             ))}
           </div>
         </section>
 
-        {/* Closing */}
-        <section className="px-6 py-24 md:px-12 md:py-32">
-          <div className="mx-auto max-w-7xl border-t border-white/10 pt-16 text-center">
-            <Eyebrow>THE NEXT IDEA STARTS HERE</Eyebrow>
+        {/* CLOSING */}
+        <section className="relative overflow-hidden px-6 py-28 text-center md:px-12 md:py-40">
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/10"
+            animate={reduce ? {} : { scale: [1, 1.12, 1], opacity: [0.4, 0.9, 0.4] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <div className="relative mx-auto max-w-7xl">
+            <Reveal>
+              <Eyebrow>BUILDING WHAT COMES NEXT</Eyebrow>
+            </Reveal>
 
-            <h2 className="mx-auto mt-7 max-w-5xl font-serif text-4xl md:text-7xl">
-              Let's build something meaningful.
+            <h2 className="mx-auto mt-7 max-w-4xl font-serif text-4xl leading-tight tracking-tight md:text-7xl">
+              <MaskLine inView>Every new chapter</MaskLine>
+              <MaskLine inView delay={0.12}>
+                begins with <Shimmer>an idea.</Shimmer>
+              </MaskLine>
             </h2>
 
-            <p className="mx-auto mt-6 max-w-lg text-sm leading-8 text-[#AAA49A]">
-              Every meaningful collaboration starts with a conversation.
-            </p>
+            <Reveal delay={0.25}>
+              <p className="mx-auto mt-7 max-w-lg text-sm leading-8 text-mute">
+                For business discussions, collaborations and professional
+                inquiries, get in touch.
+              </p>
 
-            <Link
-              to="/contact"
-              className="mt-10 inline-flex items-center gap-4 border-b border-[#D8B878] pb-3 text-xs uppercase tracking-[0.2em] text-[#D8B878] transition-all hover:gap-6"
-            >
-              Start a conversation <span>→</span>
-            </Link>
+              <Link
+                to="/contact"
+                className="group relative mt-10 inline-flex items-center gap-5 overflow-hidden border border-gold/60 px-8 py-5 text-[11px] uppercase tracking-[0.2em] text-gold transition-colors duration-500 hover:text-bg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold"
+              >
+                <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
+                <span className="relative">Start a conversation</span>
+                <span className="relative transition-transform duration-300 group-hover:translate-x-2">→</span>
+              </Link>
+            </Reveal>
           </div>
         </section>
       </main>

@@ -145,18 +145,22 @@ export default function Navbar() {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-4">
-            <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-3">
+
+            {/* Theme Toggle */}
+            <div className="flex h-[42px] w-[42px] items-center justify-center overflow-hidden rounded-full border border-[#c9a45c] text-[#d8b875] transition-all duration-300 hover:bg-[#c9a45c] hover:text-[#08090c]">
+              <ThemeToggle />
+            </div>
 
             {/* Contact Button */}
             <Link
               to="/contact"
               onClick={close}
               aria-current={isActive('/contact') ? 'page' : undefined}
-              className={`hidden rounded-full border px-6 py-3 text-[10px] uppercase tracking-[.2em] transition-all duration-300 sm:block ${
+              className={`hidden h-[42px] items-center justify-center rounded-full border px-6 text-[10px] uppercase tracking-[.2em] transition-all duration-300 sm:inline-flex ${
                 isActive('/contact')
-                  ? 'border-gold bg-gold text-bg'
-                  : 'border-gold text-gold hover:bg-gold hover:text-bg'
+                  ? 'border-[#c9a45c] bg-[#c9a45c] text-[#08090c]'
+                  : 'border-[#c9a45c] text-[#d8b875] hover:bg-[#c9a45c] hover:text-[#08090c]'
               }`}
             >
               Contact
@@ -167,7 +171,7 @@ export default function Navbar() {
               onClick={() => setOpen(!open)}
               aria-label="Toggle navigation menu"
               aria-expanded={open}
-              className="flex h-10 w-10 flex-col items-center justify-center gap-[6px] rounded-full border border-white/15 xl:hidden"
+              className="flex h-[42px] w-[42px] flex-col items-center justify-center gap-[6px] rounded-full border border-white/15 transition-colors hover:border-[#c9a45c] xl:hidden"
             >
               <span
                 className={`h-px w-5 bg-white transition-transform ${
