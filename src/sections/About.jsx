@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react'
 import {
   animate,
@@ -19,7 +20,6 @@ const focusAreas = [
   { n: '03', label: 'Innovation' },
 ]
 
-/* Headline words: [text, isGold] */
 const headline = [
   [['Think', false]],
   [['beyond.', true]],
@@ -29,10 +29,6 @@ const headline = [
     ['purpose.', false],
   ],
 ]
-
-/* ------------------------------------------------------------------ */
-/* Scroll-filled headline word                                          */
-/* ------------------------------------------------------------------ */
 
 function FillWord({ children, gold, progress, range, reduce }) {
   const from = gold ? 'rgba(201,164,92,0.14)' : 'rgba(238,233,223,0.12)'
@@ -49,10 +45,6 @@ function FillWord({ children, gold, progress, range, reduce }) {
   )
 }
 
-/* ------------------------------------------------------------------ */
-/* Count-up                                                             */
-/* ------------------------------------------------------------------ */
-
 function CountYear({ to, from = 2000, reduce }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, amount: 0.8 })
@@ -60,20 +52,18 @@ function CountYear({ to, from = 2000, reduce }) {
 
   useEffect(() => {
     if (!inView || reduce) return
+
     const c = animate(from, to, {
       duration: 1.8,
       ease,
       onUpdate: (v) => setVal(Math.round(v)),
     })
+
     return () => c.stop()
   }, [inView, to, from, reduce])
 
   return <span ref={ref}>{val}</span>
 }
-
-/* ------------------------------------------------------------------ */
-/* Timeline entry                                                       */
-/* ------------------------------------------------------------------ */
 
 function Entry({ no, label, children, reduce }) {
   return (
@@ -82,9 +72,8 @@ function Entry({ no, label, children, reduce }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ duration: 0.9, ease }}
-      className="relative pb-20 pl-12 last:pb-0 md:pl-16"
+      className="relative pb-16 pl-10 last:pb-0 sm:pb-20 sm:pl-12 md:pl-16"
     >
-      {/* node */}
       <motion.span
         aria-hidden="true"
         initial={reduce ? false : { scale: 0 }}
@@ -102,40 +91,40 @@ function Entry({ no, label, children, reduce }) {
         />
       </motion.span>
 
-      <div className="flex items-center gap-4">
-        <span className="font-serif text-sm italic text-[#c9a45c]/70">{no}</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span className="font-serif text-sm italic text-[#c9a45c]/70">
+          {no}
+        </span>
         <span className="h-px w-8 bg-[#c9a45c]/40" />
-        <span className="text-[10px] uppercase tracking-[0.3em] text-[#c9a45c]">
+        <span className="text-[10px] uppercase tracking-[0.25em] text-[#c9a45c] sm:tracking-[0.3em]">
           {label}
         </span>
       </div>
 
-      <div className="mt-7">{children}</div>
+      <div className="mt-6 sm:mt-7">{children}</div>
     </motion.div>
   )
 }
 
-/* ------------------------------------------------------------------ */
-/* SECTION                                                              */
-/* ------------------------------------------------------------------ */
-
 export default function About() {
   const reduce = useReducedMotion()
 
-  /* headline fill follows the whole grid */
   const gridRef = useRef(null)
   const { scrollYProgress: gridProgress } = useScroll({
     target: gridRef,
     offset: ['start 0.65', 'end 0.75'],
   })
 
-  /* timeline line follows the right column */
   const tlRef = useRef(null)
   const { scrollYProgress: tlProgress } = useScroll({
     target: tlRef,
     offset: ['start 0.6', 'end 0.7'],
   })
-  const lineScale = useSpring(tlProgress, { stiffness: 90, damping: 22 })
+
+  const lineScale = useSpring(tlProgress, {
+    stiffness: 90,
+    damping: 22,
+  })
 
   const underline = useTransform(gridProgress, [0.55, 0.9], [0, 1])
 
@@ -146,9 +135,8 @@ export default function About() {
     <section
       id="about"
       data-s
-      className="relative isolate overflow-clip bg-[#11100e] px-6 py-24 text-[#eee9df] md:px-12 md:py-32 lg:px-20"
+      className="relative isolate overflow-clip bg-[#11100e] px-5 py-20 text-[#eee9df] sm:px-6 sm:py-24 md:px-12 md:py-32 lg:px-20"
     >
-      {/* ledger paper: ruled lines + margin rules */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 opacity-[0.045]"
@@ -158,24 +146,28 @@ export default function About() {
           backgroundSize: '100% 56px',
         }}
       />
+
       <span
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 left-[6%] top-0 -z-10 hidden w-px bg-[#c9a45c]/[0.08] lg:block"
       />
+
       <span
         aria-hidden="true"
         className="pointer-events-none absolute bottom-0 right-[6%] top-0 -z-10 hidden w-px bg-[#c9a45c]/[0.08] lg:block"
       />
 
       <div className="mx-auto max-w-7xl">
-        {/* header */}
+        {/* Header */}
         <div className="relative pb-5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <Eyebrow>01 · ABOUT ME</Eyebrow>
-            <span className="text-[9px] uppercase tracking-[0.3em] text-white/35">
+
+            <span className="text-right text-[8px] uppercase tracking-[0.2em] text-white/35 sm:text-[9px] sm:tracking-[0.3em]">
               The perspective
             </span>
           </div>
+
           <motion.span
             aria-hidden="true"
             initial={reduce ? false : { scaleX: 0 }}
@@ -188,20 +180,21 @@ export default function About() {
 
         <div
           ref={gridRef}
-          className="grid gap-16 pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24 lg:pt-24"
+          className="grid grid-cols-1 gap-14 pt-12 sm:gap-16 sm:pt-16 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24 lg:pt-24"
         >
-          {/* LEFT — sticky headline */}
+          {/* LEFT — Sticky headline */}
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#c9a45c]">
+            <p className="text-[9px] uppercase tracking-[0.25em] text-[#c9a45c] sm:text-[10px] sm:tracking-[0.3em]">
               A different perspective
             </p>
 
-            <h2 className="mt-8 font-serif text-[clamp(3.2rem,6.4vw,6.4rem)] leading-[0.98] tracking-[-0.045em]">
+            <h2 className="mt-6 break-words font-serif text-[clamp(3rem,10vw,6.4rem)] leading-[0.98] tracking-[-0.045em] sm:mt-8 sm:text-[clamp(3.5rem,8vw,6.4rem)]">
               {headline.map((line, li) => (
                 <span key={li} className="block">
                   {line.map(([word, gold]) => {
                     const i = idx++
                     const span = 0.7 / total
+
                     return (
                       <FillWord
                         key={word}
@@ -218,12 +211,12 @@ export default function About() {
               ))}
             </h2>
 
-            {/* accounting "total" double line */}
-            <div className="mt-10 max-w-sm">
+            <div className="mt-8 max-w-sm sm:mt-10">
               <motion.div
                 style={reduce ? { scaleX: 1 } : { scaleX: underline }}
                 className="h-px origin-left bg-[#c9a45c]"
               />
+
               <motion.div
                 style={reduce ? { scaleX: 1 } : { scaleX: underline }}
                 className="mt-1 h-px origin-left bg-[#c9a45c]/60"
@@ -232,26 +225,27 @@ export default function About() {
 
             <Link
               to="/about"
-              className="group mt-12 inline-flex w-fit items-center gap-4 text-[10px] uppercase tracking-[0.25em] text-[#c9a45c]"
+              className="group mt-9 inline-flex w-fit items-center gap-3 text-[9px] uppercase tracking-[0.2em] text-[#c9a45c] sm:mt-12 sm:gap-4 sm:text-[10px] sm:tracking-[0.25em]"
             >
               <span className="relative pb-2">
                 Discover my story
                 <span className="absolute bottom-0 left-0 h-px w-full bg-[#c9a45c]/40" />
                 <span className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-[#c9a45c] transition-transform duration-500 ease-out group-hover:scale-x-100" />
               </span>
+
               <span className="transition-transform duration-300 group-hover:translate-x-2">
                 →
               </span>
             </Link>
           </div>
 
-          {/* RIGHT — timeline of entries */}
-          <div ref={tlRef} className="relative">
-            {/* track + drawn line */}
+          {/* RIGHT — Timeline */}
+          <div ref={tlRef} className="relative min-w-0">
             <span
               aria-hidden="true"
               className="absolute bottom-0 left-[11px] top-[11px] w-px bg-white/10"
             />
+
             <motion.span
               aria-hidden="true"
               style={reduce ? { scaleY: 1 } : { scaleY: lineScale }}
@@ -259,12 +253,12 @@ export default function About() {
             />
 
             <Entry no="01" label="Who I am" reduce={reduce}>
-              <p className="font-serif text-2xl leading-[1.5] text-[#eee9df] md:text-3xl">
+              <p className="font-serif text-xl leading-[1.5] text-[#eee9df] sm:text-2xl md:text-3xl">
                 A foundation in finance. A curiosity for business.
                 An interest in innovation.
               </p>
 
-              <p className="mt-6 max-w-lg text-sm leading-8 text-white/50">
+              <p className="mt-5 max-w-lg text-[13px] leading-7 text-white/50 sm:mt-6 sm:text-sm sm:leading-8">
                 M Asif Sahil has an academic background in Accounting
                 and Finance, with interests in entrepreneurship,
                 business development and technology. His focus is
@@ -274,18 +268,19 @@ export default function About() {
             </Entry>
 
             <Entry no="02" label="Academic foundation" reduce={reduce}>
-              <div className="border border-[#c9a45c]/25 bg-[#c9a45c]/[0.03] p-6 md:p-8">
-                <div className="flex items-start justify-between gap-6">
-                  <div>
-                    <h3 className="font-serif text-2xl leading-snug text-[#eee9df] md:text-3xl">
+              <div className="border border-[#c9a45c]/25 bg-[#c9a45c]/[0.03] p-5 sm:p-6 md:p-8">
+                <div className="flex flex-col gap-4 min-[420px]:flex-row min-[420px]:items-start min-[420px]:justify-between min-[420px]:gap-5">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-xl leading-snug text-[#eee9df] sm:text-2xl md:text-3xl">
                       BS Accounting &amp; Finance
                     </h3>
-                    <p className="mt-3 text-xs leading-6 text-white/40">
+
+                    <p className="mt-3 max-w-[240px] text-xs leading-6 text-white/40 sm:max-w-none">
                       The Islamia University of Bahawalpur
                     </p>
                   </div>
 
-                  <span className="font-serif text-4xl italic text-[#c9a45c] md:text-5xl">
+                  <span className="w-fit shrink-0 font-serif text-4xl italic text-[#c9a45c] sm:text-5xl">
                     <CountYear to={2026} reduce={reduce} />
                   </span>
                 </div>
@@ -310,22 +305,26 @@ export default function About() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, delay: i * 0.12, ease }}
-                    className="group relative flex items-baseline gap-5 py-5"
+                    className="group relative flex items-baseline gap-4 py-5 sm:gap-5"
                   >
                     <motion.span
                       aria-hidden="true"
                       initial={reduce ? false : { scaleX: 0 }}
                       whileInView={{ scaleX: 1 }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1, delay: 0.2 + i * 0.12, ease }}
+                      transition={{
+                        duration: 1,
+                        delay: 0.2 + i * 0.12,
+                        ease,
+                      }}
                       className="absolute left-0 top-0 h-px w-full origin-left bg-[#c9a45c]/40"
                     />
 
-                    <span className="font-serif text-sm italic text-[#c9a45c]/70">
+                    <span className="shrink-0 font-serif text-sm italic text-[#c9a45c]/70">
                       {f.n}
                     </span>
 
-                    <span className="font-serif text-3xl text-[#eee9df]/90 transition-all duration-500 group-hover:translate-x-3 group-hover:text-[#c9a45c] md:text-4xl">
+                    <span className="min-w-0 break-words font-serif text-2xl text-[#eee9df]/90 transition-all duration-500 group-hover:translate-x-3 group-hover:text-[#c9a45c] sm:text-3xl md:text-4xl">
                       {f.label}
                     </span>
                   </motion.li>
@@ -337,8 +336,8 @@ export default function About() {
           </div>
         </div>
 
-        {/* footer line */}
-        <div className="relative mt-24 flex items-center justify-between pt-5">
+        {/* Footer line */}
+        <div className="relative mt-16 flex items-center justify-between gap-4 pt-5 sm:mt-24">
           <motion.span
             aria-hidden="true"
             initial={reduce ? false : { scaleX: 0 }}
@@ -347,10 +346,14 @@ export default function About() {
             transition={{ duration: 1.4, ease }}
             className="absolute left-0 top-0 h-px w-full origin-left bg-white/15"
           />
-          <span className="text-[9px] uppercase tracking-[0.25em] text-white/30">
+
+          <span className="text-[8px] uppercase tracking-[0.15em] text-white/30 sm:text-[9px] sm:tracking-[0.25em]">
             Finance · Entrepreneurship · Innovation
           </span>
-          <span className="font-serif italic text-[#c9a45c]/70">01</span>
+
+          <span className="shrink-0 font-serif italic text-[#c9a45c]/70">
+            01
+          </span>
         </div>
       </div>
     </section>

@@ -1,5 +1,5 @@
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import ThemeToggle from './ThemeToggle'
 import logo from '../assets/logo.jpg'
@@ -21,14 +21,34 @@ export default function Navbar() {
 
   const close = () => setOpen(false)
 
-  // Active page detection
+  useEffect(() => {
+    if (!open) return
+
+    const previousOverflow = document.body.style.overflow
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open])
+
+  useEffect(() => {
+    close()
+  }, [pathname])
+
   const isActive = (to) => {
     if (to === '/') return pathname === '/'
 
     return pathname === to || pathname.startsWith(`${to}/`)
   }
 
-  // Navigation
   const go = (to) => () => {
     close()
 
@@ -37,8 +57,11 @@ export default function Navbar() {
     }
   }
 
-  // 3D logo tilt
   const handleLogoMove = (e) => {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return
+    }
+
     const el = logoRef.current
     if (!el) return
 
@@ -63,24 +86,22 @@ export default function Navbar() {
     <>
       {/* Header */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#08090c]/90 text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-[82px] max-w-[1800px] items-center justify-between px-6 md:px-10 xl:px-14">
+        <div className="mx-auto flex h-[72px] max-w-[1800px] items-center justify-between gap-2 px-4 sm:h-[82px] sm:px-6 md:px-8 xl:px-14">
 
-          {/* Brand / 3D Logo */}
+          {/* Brand / Logo */}
           <Link
             to="/"
             onClick={go('/')}
-            className="group flex shrink-0 items-center gap-3"
+            className="group flex min-w-0 shrink-0 items-center gap-2 sm:gap-3"
           >
             <div
-              className="relative h-[58px] w-[58px] shrink-0"
+              className="relative h-10 w-10 shrink-0 sm:h-[58px] sm:w-[58px]"
               style={{ perspective: '700px' }}
               onMouseMove={handleLogoMove}
               onMouseLeave={handleLogoLeave}
             >
-              {/* Outer Glow */}
               <div className="absolute -inset-2 rounded-2xl bg-[#c9a45c]/10 opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-100" />
 
-              {/* Main Frame */}
               <div
                 ref={logoRef}
                 className="relative grid h-full w-full place-items-center overflow-hidden border border-[#c9a45c]/70 bg-gradient-to-br from-[#292318] via-[#11100d] to-[#08090c] shadow-[0_5px_20px_rgba(0,0,0,.4)] transition-transform duration-200 ease-out"
@@ -90,13 +111,10 @@ export default function Navbar() {
                   transformStyle: 'preserve-3d',
                 }}
               >
-                {/* Inner Border */}
                 <div className="absolute inset-[3px] border border-[#c9a45c]/25" />
 
-                {/* Light Reflection */}
                 <div className="pointer-events-none absolute -left-10 top-0 h-full w-8 rotate-[25deg] bg-white/10 blur-md transition-all duration-700 group-hover:left-[110%]" />
 
-                {/* Logo Image */}
                 <img
                   src={logo}
                   alt="M Asif Sahil Logo"
@@ -107,26 +125,26 @@ export default function Navbar() {
             </div>
 
             {/* Brand Name */}
-            <div className="leading-tight">
-              <p className="font-serif text-lg tracking-wide text-white">
+            <div className="min-w-0 leading-tight">
+              <p className="whitespace-nowrap font-serif text-base tracking-wide text-white sm:text-lg">
                 M Asif <span className="text-[#d8b875]">Sahil</span>
               </p>
 
-              <p className="mt-1 text-[9px] uppercase tracking-[.25em] text-white/45">
+              <p className="mt-1 hidden text-[9px] uppercase tracking-[.25em] text-white/45 sm:block">
                 Finance & Entrepreneurship
               </p>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-5 xl:flex 2xl:gap-7">
+          <nav className="hidden items-center gap-3 lg:flex xl:gap-5 2xl:gap-7">
             {links.map(([label, to]) => (
               <Link
                 key={to}
                 to={to}
                 onClick={go(to)}
                 aria-current={isActive(to) ? 'page' : undefined}
-                className={`relative whitespace-nowrap py-2 text-[11px] uppercase tracking-[.16em] transition-colors duration-300 ${
+                className={`relative whitespace-nowrap py-2 text-[9px] uppercase tracking-[.12em] transition-colors duration-300 xl:text-[10px] 2xl:text-[11px] 2xl:tracking-[.16em] ${
                   isActive(to)
                     ? 'text-[#d8b875]'
                     : 'text-white/65 hover:text-[#d8b875]'
@@ -134,7 +152,6 @@ export default function Navbar() {
               >
                 {label}
 
-                {/* Active Underline */}
                 <span
                   className={`absolute bottom-0 left-0 h-px bg-[#d8b875] transition-all duration-300 ${
                     isActive(to) ? 'w-full' : 'w-0'
@@ -145,19 +162,17 @@ export default function Navbar() {
           </nav>
 
           {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
 
-            {/* Theme Toggle */}
-            <div className="flex h-[42px] w-[42px] items-center justify-center overflow-hidden rounded-full border border-[#c9a45c] text-[#d8b875] transition-all duration-300 hover:bg-[#c9a45c] hover:text-[#08090c]">
-              <ThemeToggle />
-            </div>
+            {/* Theme Toggle - Original Size */}
+            <ThemeToggle />
 
-            {/* Contact Button */}
+            {/* Contact Button - Original Size */}
             <Link
               to="/contact"
               onClick={close}
               aria-current={isActive('/contact') ? 'page' : undefined}
-              className={`hidden h-[42px] items-center justify-center rounded-full border px-6 text-[10px] uppercase tracking-[.2em] transition-all duration-300 sm:inline-flex ${
+              className={`hidden h-[42px] items-center justify-center rounded-full border px-6 text-[10px] uppercase tracking-[.2em] transition-all duration-300 lg:inline-flex ${
                 isActive('/contact')
                   ? 'border-[#c9a45c] bg-[#c9a45c] text-[#08090c]'
                   : 'border-[#c9a45c] text-[#d8b875] hover:bg-[#c9a45c] hover:text-[#08090c]'
@@ -166,12 +181,14 @@ export default function Navbar() {
               Contact
             </Link>
 
-            {/* Mobile Toggle */}
+            {/* Mobile / Tablet Toggle - Original Shape & Size */}
             <button
+              type="button"
               onClick={() => setOpen(!open)}
-              aria-label="Toggle navigation menu"
+              aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-controls="mobile-navigation"
               aria-expanded={open}
-              className="flex h-[42px] w-[42px] flex-col items-center justify-center gap-[6px] rounded-full border border-white/15 transition-colors hover:border-[#c9a45c] xl:hidden"
+              className="flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-[6px] rounded-full border border-white/15 transition-colors hover:border-[#c9a45c] sm:h-[42px] sm:w-[42px] lg:hidden"
             >
               <span
                 className={`h-px w-5 bg-white transition-transform ${
@@ -189,11 +206,14 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile Menu */}
-      <div
-        className={`fixed inset-0 z-40 flex flex-col items-center justify-center gap-6 bg-[#08090c]/[.98] transition-all duration-300 xl:hidden ${
+      {/* Mobile / Tablet Menu */}
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        aria-hidden={!open}
+        className={`fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 bg-[#08090c]/[.98] transition-all duration-300 lg:hidden ${
           open
-            ? 'visible opacity-100'
+            ? 'visible overflow-y-auto px-6 pb-10 pt-24 opacity-100'
             : 'invisible pointer-events-none opacity-0'
         }`}
       >
@@ -202,6 +222,7 @@ export default function Navbar() {
             key={to}
             to={to}
             onClick={go(to)}
+            tabIndex={open ? 0 : -1}
             aria-current={isActive(to) ? 'page' : undefined}
             className={`font-serif text-3xl transition-colors duration-300 ${
               isActive(to)
@@ -216,6 +237,7 @@ export default function Navbar() {
         <Link
           to="/contact"
           onClick={close}
+          tabIndex={open ? 0 : -1}
           className={`mt-3 rounded-full border px-8 py-3 text-xs uppercase tracking-widest transition-colors ${
             isActive('/contact')
               ? 'border-[#c9a45c] bg-[#c9a45c] text-[#08090c]'
@@ -224,7 +246,7 @@ export default function Navbar() {
         >
           Contact
         </Link>
-      </div>
+      </nav>
     </>
   )
 }

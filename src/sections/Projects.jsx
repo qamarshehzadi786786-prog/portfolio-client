@@ -17,37 +17,43 @@ export default function Projects() {
       number: String(index + 1).padStart(2, '0'),
     })),
     ...services.map((item, index) => ({
-      title: typeof item === 'string'
-        ? item
-        : item.title || item.name || item.label,
+      title:
+        typeof item === 'string'
+          ? item
+          : item.title || item.name || item.label,
       detail: 'Area of Expertise',
       number: String(projects.length + index + 1).padStart(2, '0'),
     })),
-  ].filter(item => item.title)
+  ].filter((item) => item.title)
 
   const firstRing = items.slice(0, Math.ceil(items.length / 2))
   const secondRing = items.slice(Math.ceil(items.length / 2))
 
   return (
     <section className="overflow-hidden bg-[#11100e] text-[#eee9df]">
+      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 md:px-12 md:py-24">
 
-      <div className="mx-auto max-w-7xl px-6 py-24 md:px-12">
-        <div className="mb-16">
+        {/* HEADING */}
+        <div className="mb-12 text-center sm:mb-14 md:mb-16">
           <Eyebrow>SELECTED WORK & EXPERTISE</Eyebrow>
-          <h2 className="mt-5 text-4xl font-light md:text-6xl">
+
+          <h2 className="mt-5 text-3xl font-light leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
             Ideas into <span className="text-[#d8b878]">impact.</span>
           </h2>
         </div>
 
-        <div className="grid items-center gap-14 lg:grid-cols-2">
+        <div className="grid min-w-0 items-center gap-12 sm:gap-14 lg:grid-cols-2 lg:gap-10 xl:gap-14">
 
-          {/* Rotating circles */}
-          <div className="relative mx-auto aspect-square w-full max-w-[540px]">
-
+          {/* ROTATING CIRCLES */}
+          <div
+            className="relative mx-auto aspect-square w-full max-w-[540px]"
+            style={{ containerType: 'inline-size' }}
+          >
             <div className="absolute inset-[5%] rounded-full border border-[#d8b878]/20" />
             <div className="absolute inset-[18%] rounded-full border border-[#d8b878]/30" />
             <div className="absolute inset-[32%] rounded-full border border-[#d8b878]/20" />
 
+            {/* FIRST ROTATING RING */}
             <motion.div
               animate={reduceMotion ? {} : { rotate: 360 }}
               transition={{
@@ -58,21 +64,23 @@ export default function Projects() {
               className="absolute inset-0"
             >
               {firstRing.map((item, index) => {
-                const angle = (360 / Math.max(firstRing.length, 1)) * index
+                const angle =
+                  (360 / Math.max(firstRing.length, 1)) * index
 
                 return (
                   <div
                     key={item.number}
                     className="absolute left-1/2 top-1/2"
                     style={{
-                      transform: `rotate(${angle}deg) translateY(-215px) rotate(-${angle}deg)`,
+                      transform: `rotate(${angle}deg) translateY(calc(-50cqw + 11.1cqw)) rotate(-${angle}deg)`,
                     }}
                   >
-                    <div className="flex h-[105px] w-[105px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#d8b878]/50 bg-[#171510] p-3 text-center shadow-[0_0_25px_rgba(216,184,120,0.07)] md:h-[118px] md:w-[118px]">
-                      <span className="text-[10px] text-[#d8b878]">
+                    <div className="flex h-[19cqw] w-[19cqw] min-h-[62px] min-w-[62px] max-h-[118px] max-w-[118px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#d8b878]/50 bg-[#171510] p-[2cqw] text-center shadow-[0_0_25px_rgba(216,184,120,0.07)]">
+                      <span className="text-[clamp(8px,1.8cqw,10px)] text-[#d8b878]">
                         {item.number}
                       </span>
-                      <span className="mt-1 line-clamp-2 text-xs font-medium leading-4">
+
+                      <span className="mt-1 line-clamp-2 text-[clamp(8px,2.1cqw,12px)] font-medium leading-tight">
                         {item.title}
                       </span>
                     </div>
@@ -81,6 +89,7 @@ export default function Projects() {
               })}
             </motion.div>
 
+            {/* SECOND ROTATING RING */}
             <motion.div
               animate={reduceMotion ? {} : { rotate: -360 }}
               transition={{
@@ -91,21 +100,23 @@ export default function Projects() {
               className="absolute inset-[17%]"
             >
               {secondRing.map((item, index) => {
-                const angle = (360 / Math.max(secondRing.length, 1)) * index
+                const angle =
+                  (360 / Math.max(secondRing.length, 1)) * index
 
                 return (
                   <div
                     key={item.number}
                     className="absolute left-1/2 top-1/2"
                     style={{
-                      transform: `rotate(${angle}deg) translateY(-150px) rotate(-${angle}deg)`,
+                      transform: `rotate(${angle}deg) translateY(-28cqw) rotate(-${angle}deg)`,
                     }}
                   >
-                    <div className="flex h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/20 bg-[#1c1a15] p-2 text-center md:h-[98px] md:w-[98px]">
-                      <span className="text-[10px] text-[#d8b878]">
+                    <div className="flex h-[16cqw] w-[16cqw] min-h-[54px] min-w-[54px] max-h-[98px] max-w-[98px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-white/20 bg-[#1c1a15] p-[1.5cqw] text-center">
+                      <span className="text-[clamp(8px,1.8cqw,10px)] text-[#d8b878]">
                         {item.number}
                       </span>
-                      <span className="mt-1 line-clamp-2 text-[11px] leading-4">
+
+                      <span className="mt-1 line-clamp-2 text-[clamp(8px,1.9cqw,11px)] leading-tight">
                         {item.title}
                       </span>
                     </div>
@@ -114,54 +125,58 @@ export default function Projects() {
               })}
             </motion.div>
 
-            {/* Center */}
-            <div className="absolute left-1/2 top-1/2 flex h-[125px] w-[125px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#d8b878]/60 bg-[#11100e] text-center shadow-[0_0_40px_rgba(216,184,120,0.08)] md:h-[145px] md:w-[145px]">
-              <span className="text-[10px] tracking-[0.25em] text-[#d8b878]">
+            {/* CENTER */}
+            <div className="absolute left-1/2 top-1/2 flex h-[23cqw] w-[23cqw] min-h-[82px] min-w-[82px] max-h-[145px] max-w-[145px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#d8b878]/60 bg-[#11100e] text-center shadow-[0_0_40px_rgba(216,184,120,0.08)]">
+              <span className="text-[clamp(7px,1.8cqw,10px)] tracking-[0.2em] text-[#d8b878]">
                 EXPLORE
               </span>
-              <span className="mt-2 text-lg font-light">
+
+              <span className="mt-2 text-[clamp(12px,3.3cqw,18px)] font-light">
                 My Work
               </span>
             </div>
           </div>
 
-          {/* Description */}
+          {/* DESCRIPTION */}
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease }}
-            className="lg:pl-10"
+            className="flex min-w-0 flex-col items-center text-center lg:px-6 xl:px-10"
           >
             <Eyebrow>FINANCE · BUSINESS · TECHNOLOGY</Eyebrow>
 
-            <h3 className="mt-6 text-3xl font-light leading-tight md:text-5xl">
+            <h3 className="mt-5 text-3xl font-light leading-tight sm:mt-6 sm:text-4xl md:text-5xl">
               Different ideas.
               <br />
               <span className="text-[#d8b878]">One vision.</span>
             </h3>
 
-            <p className="mt-6 max-w-md text-sm leading-8 text-[#aaa49a]">
+            <p className="mt-5 max-w-md text-center text-sm leading-7 text-[#aaa49a] sm:mt-6 sm:leading-8">
               A collection of projects, experiences and capabilities
               reflecting an interest in financial thinking, business
               development and technology.
             </p>
 
-            <div className="mt-10 flex gap-10 border-t border-white/10 pt-7">
-              <div>
-                <p className="text-3xl font-light text-[#d8b878]">
+            {/* COUNTERS */}
+            <div className="mt-8 flex w-full justify-center gap-10 border-t border-white/10 pt-6 sm:mt-10 sm:gap-14 sm:pt-7">
+              <div className="text-center">
+                <p className="text-3xl font-light text-[#d8b878] sm:text-4xl">
                   {projects.length.toString().padStart(2, '0')}
                 </p>
-                <p className="mt-2 text-xs tracking-wider text-[#999187]">
+
+                <p className="mt-2 text-[10px] tracking-wider text-[#999187] sm:text-xs">
                   PROJECTS
                 </p>
               </div>
 
-              <div>
-                <p className="text-3xl font-light text-[#d8b878]">
+              <div className="text-center">
+                <p className="text-3xl font-light text-[#d8b878] sm:text-4xl">
                   {services.length.toString().padStart(2, '0')}
                 </p>
-                <p className="mt-2 text-xs tracking-wider text-[#999187]">
+
+                <p className="mt-2 text-[10px] tracking-wider text-[#999187] sm:text-xs">
                   SERVICES
                 </p>
               </div>

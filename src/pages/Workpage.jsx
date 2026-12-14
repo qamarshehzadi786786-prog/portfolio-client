@@ -599,7 +599,7 @@ function Principles() {
           transition={{ duration: 1.6, delay: 0.5, ease }}
         />
 
-        <div className="mt-16 grid gap-6 md:mt-24 md:grid-cols-3" style={{ perspective: 1200 }}>
+        <div className="mt-16 grid gap-6 md:mt-24 lg:grid-cols-3" style={{ perspective: 1200 }}>
           {principles.map((p, i) => (
             <RuleCard key={p.word} item={p} index={i} />
           ))}
@@ -768,7 +768,7 @@ export default function WorkPage() {
     <>
       {/* <Cursor /> */}
 
-      <main className="overflow-hidden bg-bg text-ink">
+      <main className="min-w-0 overflow-hidden bg-bg text-ink">
         {/* HERO */}
         <section ref={heroRef} className="relative px-6 pb-16 pt-36 md:px-12 lg:px-20">
           <div className="mx-auto max-w-7xl">

@@ -1,9 +1,10 @@
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 
 import Navbar from './components/Navbar'
 import Cursor from './components/Cursor'
+import Loader from './components/Loader'
 
 import Home from './pages/Home'
 import AboutPage from './pages/AboutPage'
@@ -56,61 +57,69 @@ function PageLayout({ children, page }) {
 }
 
 export default function App() {
+  const [loading, setLoading] = useState(true)
+
   return (
     <>
-      <ScrollManager />
+      {loading && (
+        <Loader onComplete={() => setLoading(false)} />
+      )}
 
-      {/* Global Navbar */}
-      <Navbar />
+      {!loading && (
+        <>
+          <ScrollManager />
 
-      {/* One Consistent Cursor Across All Pages */}
-      <Cursor />
+          <Navbar />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
+          <Cursor />
 
-        <Route
-          path="/about"
-          element={
-            <PageLayout page="about">
-              <AboutPage />
-            </PageLayout>
-          }
-        />
+          <Routes>
+            <Route path="/" element={<Home />} />
 
-        <Route path="/journey" element={<JourneyPage />} />
+            <Route
+              path="/about"
+              element={
+                <PageLayout page="about">
+                  <AboutPage />
+                </PageLayout>
+              }
+            />
 
-        <Route
-          path="/ventures"
-          element={
-            <PageLayout page="ventures">
-              <VenturesPage />
-            </PageLayout>
-          }
-        />
+            <Route path="/journey" element={<JourneyPage />} />
 
-        <Route
-          path="/achievements"
-          element={
-            <PageLayout page="achievements">
-              <AchievementsPage />
-            </PageLayout>
-          }
-        />
+            <Route
+              path="/ventures"
+              element={
+                <PageLayout page="ventures">
+                  <VenturesPage />
+                </PageLayout>
+              }
+            />
 
-        <Route path="/services" element={<ServicesPage />} />
+            <Route
+              path="/achievements"
+              element={
+                <PageLayout page="achievements">
+                  <AchievementsPage />
+                </PageLayout>
+              }
+            />
 
-        <Route path="/work" element={<WorkPage />} />
+            <Route path="/services" element={<ServicesPage />} />
 
-        <Route
-          path="/contact"
-          element={
-            <PageLayout page="contact">
-              <Contact />
-            </PageLayout>
-          }
-        />
-      </Routes>
+            <Route path="/work" element={<WorkPage />} />
+
+            <Route
+              path="/contact"
+              element={
+                <PageLayout page="contact">
+                  <Contact />
+                </PageLayout>
+              }
+            />
+          </Routes>
+        </>
+      )}
     </>
   )
 }

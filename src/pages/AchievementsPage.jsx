@@ -1,9 +1,7 @@
-
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Eyebrow from '../components/Eyebrow'
 import { achievements } from '../data/achievements'
@@ -242,7 +240,7 @@ function Orbit({ onOpen }) {
 
     const placeCards = () => {
       const radius = Math.min(
-        sectionRef.current.clientWidth * 0.36,
+        sectionRef.current.clientWidth * (window.innerWidth < 640 ? 0.27 : 0.36),
         520
       )
 
@@ -317,7 +315,7 @@ function Orbit({ onOpen }) {
       ref={sectionRef}
       className="relative h-screen min-h-[640px] overflow-hidden px-[clamp(22px,6vw,96px)]"
     >
-      <div className="absolute left-[clamp(22px,6vw,96px)] top-28 z-10">
+      <div className="absolute left-[clamp(22px,6vw,96px)] top-16 z-10">
         <Eyebrow>The orbit</Eyebrow>
 
         <p className="max-w-[300px] text-sm text-mute">
@@ -358,7 +356,7 @@ function Orbit({ onOpen }) {
               ref={(element) => (cardRefs.current[index] = element)}
               onClick={() => onOpen(item, gallery)}
               aria-label={`View ${item.title}`}
-              className="absolute left-0 top-0 w-[130px] overflow-hidden border border-gold/50 bg-bg text-left sm:w-[190px]"
+              className="absolute left-0 top-0 w-[min(130px,34vw)] overflow-hidden border border-gold/50 bg-bg text-left sm:w-[190px]"
             >
               <div className="relative aspect-[4/5] overflow-hidden">
                 {gallery[0] ? (
@@ -545,8 +543,6 @@ export default function AchievementsPage() {
 
   return (
     <>
-      <Navbar />
-
       <main ref={root} className="relative z-[2]">
 
         {/* HERO */}
@@ -696,7 +692,7 @@ export default function AchievementsPage() {
           {countries.map((country) => (
             <div
               key={country}
-              className="cw whitespace-nowrap font-serif text-[clamp(3rem,12vw,11rem)] font-light italic leading-[1.05] text-ink/90"
+              className="cw whitespace-nowrap font-serif text-[clamp(2.2rem,12vw,11rem)] sm:text-[clamp(3rem,12vw,11rem)] font-light italic leading-[1.05] text-ink/90"
             >
               {country}
             </div>

@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -67,13 +68,17 @@ const stages = [
 
 function useIsDesktop() {
   const [desktop, setDesktop] = useState(false)
+
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)')
     const fn = () => setDesktop(mq.matches)
+
     fn()
     mq.addEventListener('change', fn)
+
     return () => mq.removeEventListener('change', fn)
   }, [])
+
   return desktop
 }
 
@@ -84,11 +89,13 @@ function CountUp({ to, reduce }) {
 
   useEffect(() => {
     if (!inView || reduce) return
+
     const c = animate(0, to, {
       duration: 1.6,
       ease,
       onUpdate: (v) => setVal(Math.round(v)),
     })
+
     return () => c.stop()
   }, [inView, to, reduce])
 
@@ -96,15 +103,9 @@ function CountUp({ to, reduce }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Accounting visuals — one per stage                                   */
+/* Accounting visuals                                                   */
 /* ------------------------------------------------------------------ */
 
-const view = (reduce) => ({
-  viewport: { once: true, amount: 0.4 },
-  initial: reduce ? false : undefined,
-})
-
-/* 01 — ledger rows filling */
 function LedgerVisual({ reduce }) {
   const rows = [
     ['Financial systems', 86],
@@ -114,7 +115,10 @@ function LedgerVisual({ reduce }) {
 
   return (
     <div className="w-full max-w-[280px]">
-      <p className="text-center font-serif text-xl text-gold">Knowledge A/c</p>
+      <p className="text-center font-serif text-xl text-gold">
+        Knowledge A/c
+      </p>
+
       <motion.div
         initial={reduce ? false : { scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
@@ -125,18 +129,23 @@ function LedgerVisual({ reduce }) {
 
       {rows.map(([label, pct], i) => (
         <div key={label} className="border-b border-gold/10 py-4">
-          <div className="flex items-baseline justify-between text-[10px] uppercase tracking-[0.2em]">
+          <div className="flex items-baseline justify-between gap-3 text-[9px] uppercase tracking-[0.15em] sm:text-[10px] sm:tracking-[0.2em]">
             <span className="text-ink/75">{label}</span>
-            <span className="font-serif text-sm normal-case tracking-normal text-gold">
+            <span className="shrink-0 font-serif text-sm normal-case tracking-normal text-gold">
               Dr
             </span>
           </div>
+
           <span className="mt-3 block h-[3px] bg-gold/10">
             <motion.span
               initial={reduce ? false : { scaleX: 0 }}
               whileInView={{ scaleX: pct / 100 }}
               viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 1.1, delay: 0.3 + i * 0.25, ease }}
+              transition={{
+                duration: 1.1,
+                delay: 0.3 + i * 0.25,
+                ease,
+              }}
               className="block h-full origin-left bg-gold"
             />
           </span>
@@ -155,36 +164,41 @@ function LedgerVisual({ reduce }) {
   )
 }
 
-/* 02 — bars (6 organisations) */
 function BarsVisual({ reduce }) {
   const heights = [34, 52, 44, 70, 62, 88]
 
   return (
     <div className="w-full max-w-[280px]">
-      <p className="font-serif text-6xl font-light leading-none text-gold">
+      <p className="font-serif text-5xl font-light leading-none text-gold sm:text-6xl">
         <CountUp to={6} reduce={reduce} />
       </p>
+
       <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-mute">
         Organisations
       </p>
 
-      <div className="mt-6 flex h-36 items-end gap-3 border-b border-gold/50">
+      <div className="mt-6 flex h-32 items-end gap-2 border-b border-gold/50 sm:h-36 sm:gap-3">
         {heights.map((h, i) => (
           <motion.div
             key={i}
             initial={reduce ? false : { height: 0 }}
             whileInView={{ height: `${h}%` }}
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 1.1, delay: 0.3 + i * 0.12, ease }}
+            transition={{
+              duration: 1.1,
+              delay: 0.3 + i * 0.12,
+              ease,
+            }}
             className="flex-1 border-t border-gold bg-gradient-to-t from-gold/10 to-gold/60"
           />
         ))}
       </div>
-      <div className="mt-2 flex gap-3">
+
+      <div className="mt-2 flex gap-2 sm:gap-3">
         {heights.map((_, i) => (
           <span
             key={i}
-            className="flex-1 text-center text-[8px] tracking-[0.2em] text-mute"
+            className="flex-1 text-center text-[8px] tracking-[0.15em] text-mute sm:tracking-[0.2em]"
           >
             0{i + 1}
           </span>
@@ -194,7 +208,6 @@ function BarsVisual({ reduce }) {
   )
 }
 
-/* 03 — growth line (6 ventures) */
 function GrowthVisual({ reduce }) {
   const pts = [
     [20, 138],
@@ -204,21 +217,36 @@ function GrowthVisual({ reduce }) {
     [235, 52],
     [285, 24],
   ]
-  const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]} ${p[1]}`).join(' ')
+
+  const line = pts
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]} ${p[1]}`)
+    .join(' ')
+
   const area = `${line} L285 150 L20 150 Z`
 
   return (
     <div className="w-full max-w-[300px]">
-      <p className="font-serif text-6xl font-light leading-none text-gold">
+      <p className="font-serif text-5xl font-light leading-none text-gold sm:text-6xl">
         <CountUp to={6} reduce={reduce} />
       </p>
+
       <p className="mt-2 text-[9px] uppercase tracking-[0.3em] text-mute">
         Ventures
       </p>
 
-      <svg viewBox="0 0 300 160" className="mt-4 w-full" aria-hidden="true">
+      <svg
+        viewBox="0 0 300 160"
+        className="mt-4 w-full"
+        aria-hidden="true"
+      >
         <defs>
-          <linearGradient id="homeGrowthFill" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient
+            id="homeGrowthFill"
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="1"
+          >
             <stop offset="0%" stopColor="rgba(201,164,92,.35)" />
             <stop offset="100%" stopColor="rgba(201,164,92,0)" />
           </linearGradient>
@@ -244,6 +272,7 @@ function GrowthVisual({ reduce }) {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 1, delay: 1.4 }}
         />
+
         <motion.path
           d={line}
           fill="none"
@@ -256,6 +285,7 @@ function GrowthVisual({ reduce }) {
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 1.8, ease }}
         />
+
         {pts.map(([x, y], i) => (
           <motion.circle
             key={i}
@@ -269,7 +299,10 @@ function GrowthVisual({ reduce }) {
             whileInView={{ scale: 1 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ delay: 0.3 + i * 0.3, duration: 0.4 }}
-            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+            style={{
+              transformBox: 'fill-box',
+              transformOrigin: 'center',
+            }}
           />
         ))}
       </svg>
@@ -277,7 +310,6 @@ function GrowthVisual({ reduce }) {
   )
 }
 
-/* 04 — orbit of three countries */
 function BordersVisual({ reduce }) {
   const nodes = [
     { l: 'Türkiye', a: 0 },
@@ -293,7 +325,11 @@ function BordersVisual({ reduce }) {
       <motion.div
         aria-hidden="true"
         animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+        transition={{
+          duration: 40,
+          repeat: Infinity,
+          ease: 'linear',
+        }}
         className="absolute inset-[6%]"
       >
         {nodes.map((n) => (
@@ -304,10 +340,16 @@ function BordersVisual({ reduce }) {
           >
             <motion.span
               animate={
-                reduce ? { rotate: -n.a } : { rotate: [-n.a, -n.a - 360] }
+                reduce
+                  ? { rotate: -n.a }
+                  : { rotate: [-n.a, -n.a - 360] }
               }
-              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-gold/40 bg-bg px-2.5 py-1 text-[8px] uppercase tracking-[0.22em] text-gold"
+              transition={{
+                duration: 40,
+                repeat: Infinity,
+                ease: 'linear',
+              }}
+              className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap border border-gold/40 bg-bg px-2 py-1 text-[7px] uppercase tracking-[0.16em] text-gold sm:px-2.5 sm:text-[8px] sm:tracking-[0.22em]"
             >
               {n.l}
             </motion.span>
@@ -316,10 +358,11 @@ function BordersVisual({ reduce }) {
       </motion.div>
 
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="font-serif text-6xl font-light italic text-gold">
+        <span className="font-serif text-5xl font-light italic text-gold sm:text-6xl">
           <CountUp to={3} reduce={reduce} />
         </span>
       </div>
+
       <p className="absolute inset-x-0 bottom-[30%] text-center text-[8px] uppercase tracking-[0.3em] text-mute">
         Countries
       </p>
@@ -327,7 +370,12 @@ function BordersVisual({ reduce }) {
   )
 }
 
-const visuals = [LedgerVisual, BarsVisual, GrowthVisual, BordersVisual]
+const visuals = [
+  LedgerVisual,
+  BarsVisual,
+  GrowthVisual,
+  BordersVisual,
+]
 
 /* ------------------------------------------------------------------ */
 /* Stacking card                                                        */
@@ -335,28 +383,47 @@ const visuals = [LedgerVisual, BarsVisual, GrowthVisual, BordersVisual]
 
 function StageCard({ s, i, total, progress, desktop, reduce }) {
   const Visual = visuals[i]
-  const stacking = desktop && !reduce
+  const stacking = !reduce
 
   const target = 1 - (total - 1 - i) * 0.05
-  const scale = useTransform(progress, [i / total, 1], [1, target])
-  const dim = useTransform(progress, [i / total, (i + 1) / total], [0, 0.55])
+
+  const scale = useTransform(
+    progress,
+    [i / total, 1],
+    [1, target],
+  )
+
+  const dim = useTransform(
+    progress,
+    [i / total, (i + 1) / total],
+    [0, 0.55],
+  )
+
+  // All screen sizes use sticky cards.
+  // Mobile/tablet cards leave a small visible gap at the top.
+  const stickyTop = desktop ? i * 26 : 76 + i * 12
 
   return (
-    <div className="lg:sticky lg:top-0 lg:flex lg:h-screen lg:items-center">
+    <div
+      className="sticky flex w-full min-w-0 items-start lg:top-0 lg:h-screen lg:items-center"
+      style={{
+        top: desktop ? `${i * 26}px` : `${stickyTop}px`,
+        zIndex: i + 1,
+      }}
+    >
       <motion.article
         style={{
           scale: stacking ? scale : 1,
-          top: desktop ? i * 26 : 0,
           transformOrigin: 'top center',
         }}
         initial={reduce ? false : { opacity: 0, y: 60 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.9, ease }}
-        className="relative grid w-full overflow-hidden rounded-2xl border border-gold/25 bg-[#14120d] lg:min-h-[500px] lg:grid-cols-[0.82fr_1.18fr]"
+        className="relative grid w-full min-w-0 overflow-hidden rounded-xl border border-gold/25 bg-[#14120d] sm:rounded-2xl lg:min-h-[500px] lg:grid-cols-[0.82fr_1.18fr]"
       >
-        {/* visual side */}
-        <div className="relative flex items-center justify-center border-b border-gold/15 px-8 py-12 lg:border-b-0 lg:border-r">
+        {/* Visual side */}
+        <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden border-b border-gold/15 px-5 py-8 sm:min-h-[320px] sm:px-8 sm:py-12 lg:min-h-0 lg:border-b-0 lg:border-r">
           <div
             aria-hidden="true"
             className="absolute inset-0 opacity-[0.07]"
@@ -366,10 +433,13 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
               backgroundSize: '38px 38px',
             }}
           />
+
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-6 -left-2 select-none font-serif text-[10rem] leading-none text-transparent lg:text-[13rem]"
-            style={{ WebkitTextStroke: '1px rgba(201,164,92,.16)' }}
+            className="pointer-events-none absolute -bottom-6 -left-2 select-none font-serif text-[8rem] leading-none text-transparent sm:text-[10rem] lg:text-[13rem]"
+            style={{
+              WebkitTextStroke: '1px rgba(201,164,92,.16)',
+            }}
           >
             {s.number}
           </span>
@@ -379,37 +449,41 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
           </div>
         </div>
 
-        {/* content side */}
-        <div className="relative flex flex-col justify-center px-8 py-12 md:px-12">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-3 rounded-full border border-gold/40 px-4 py-2 text-[10px] uppercase tracking-[0.25em] text-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+        {/* Content side */}
+        <div className="relative flex min-w-0 flex-col justify-center px-5 py-8 sm:px-8 sm:py-10 md:px-12 md:py-12">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-gold/40 px-3 py-2 text-[8px] uppercase tracking-[0.16em] text-gold sm:gap-3 sm:px-4 sm:text-[10px] sm:tracking-[0.25em]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
               {s.category}
             </span>
 
-            <span className="font-serif text-lg italic text-gold/70">
+            <span className="shrink-0 font-serif text-base italic text-gold/70 sm:text-lg">
               {s.number}
               <span className="text-mute"> / 0{total}</span>
             </span>
           </div>
 
-          <h3 className="mt-8 font-serif text-4xl leading-[1.08] tracking-tight md:text-5xl">
+          <h3 className="mt-7 break-words font-serif text-3xl leading-[1.08] tracking-tight sm:mt-8 sm:text-4xl md:text-5xl">
             {s.subtitle}
           </h3>
 
-          <p className="mt-5 max-w-md text-sm leading-7 text-mute">
+          <p className="mt-4 max-w-md text-[13px] leading-7 text-mute sm:mt-5 sm:text-sm">
             {s.description}
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
             {s.detail.split(' · ').map((c, k) => (
               <motion.span
                 key={c}
                 initial={reduce ? false : { opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: 0.3 + k * 0.06, duration: 0.5, ease }}
-                className="rounded-full border border-line px-3 py-1.5 text-xs text-ink/80 transition-colors duration-300 hover:border-gold/60 hover:text-gold"
+                transition={{
+                  delay: 0.3 + k * 0.06,
+                  duration: 0.5,
+                  ease,
+                }}
+                className="max-w-full break-words rounded-full border border-line px-3 py-1.5 text-[11px] text-ink/80 transition-colors duration-300 hover:border-gold/60 hover:text-gold sm:text-xs"
               >
                 {c}
               </motion.span>
@@ -418,17 +492,20 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
 
           <Link
             to={s.link}
-            className="group relative mt-9 inline-flex w-fit items-center gap-4 overflow-hidden border border-gold/60 px-6 py-3.5 text-[11px] uppercase tracking-[0.2em] text-gold transition-colors duration-500 hover:text-bg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold"
+            className="group relative mt-7 inline-flex w-fit max-w-full items-center gap-3 overflow-hidden border border-gold/60 px-4 py-3 text-[9px] uppercase tracking-[0.15em] text-gold transition-colors duration-500 hover:text-bg focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold sm:mt-9 sm:gap-4 sm:px-6 sm:py-3.5 sm:text-[11px] sm:tracking-[0.2em]"
           >
             <span className="absolute inset-0 -translate-x-full bg-gold transition-transform duration-500 ease-out group-hover:translate-x-0" />
-            <span className="relative">Explore {s.title}</span>
+
+            <span className="relative">
+              Explore {s.title}
+            </span>
+
             <span className="relative transition-transform duration-300 group-hover:translate-x-2">
               →
             </span>
           </Link>
         </div>
 
-        {/* dim overlay when buried under next card */}
         {stacking && (
           <motion.span
             aria-hidden="true"
@@ -448,28 +525,36 @@ export default function Journey() {
   const desktop = useIsDesktop()
 
   const stackRef = useRef(null)
+
   const { scrollYProgress } = useScroll({
     target: stackRef,
     offset: ['start start', 'end end'],
   })
 
-  /* overall progress rail */
-  const rail = useSpring(scrollYProgress, { stiffness: 90, damping: 22 })
+  const rail = useSpring(scrollYProgress, {
+    stiffness: 90,
+    damping: 22,
+  })
 
   return (
     <section
       id="journey"
       data-s
-      className="relative isolate overflow-clip bg-bg/90 py-20 text-ink md:py-24"
+      className="relative isolate overflow-clip bg-bg/90 py-16 text-ink sm:py-20 md:py-24"
     >
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/4 top-1/3 -z-10 h-[500px] w-[500px] rounded-full bg-gold/[0.06] blur-[120px]"
+        className="pointer-events-none absolute left-1/4 top-1/3 -z-10 h-[300px] w-[300px] rounded-full bg-gold/[0.06] blur-[100px] sm:h-[500px] sm:w-[500px] sm:blur-[120px]"
         animate={reduce ? {} : { x: [0, 80, 0] }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+        transition={{
+          duration: 14,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
       />
 
-      <div className="mx-auto max-w-7xl px-6 md:px-12 lg:px-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-12 lg:px-20">
+        {/* Normal heading — scrolls naturally */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -478,21 +563,27 @@ export default function Journey() {
           className="text-center"
         >
           <Eyebrow>THE JOURNEY SO FAR</Eyebrow>
-          <h2 className="mt-5 font-serif text-4xl leading-[1.05] tracking-tight md:text-6xl">
+
+          <h2 className="mt-5 font-serif text-3xl leading-[1.05] tracking-tight sm:text-4xl md:text-6xl">
             Every stage. <span className="text-gold">One journey.</span>
           </h2>
+
           <motion.span
             aria-hidden="true"
             initial={reduce ? false : { scaleX: 0 }}
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1.2, delay: 0.3, ease }}
-            className="mx-auto mt-8 block h-[5px] w-24 origin-center border-y border-gold/60"
+            className="mx-auto mt-7 block h-[5px] w-24 origin-center border-y border-gold/60 sm:mt-8"
           />
         </motion.div>
 
-        <div ref={stackRef} className="relative mt-14 space-y-8 lg:mt-20 lg:space-y-0">
-          {/* progress rail (desktop) */}
+        {/* Stacking cards */}
+        <div
+          ref={stackRef}
+          className="relative mt-10 space-y-6 pb-20 sm:mt-14 sm:space-y-8 sm:pb-24 lg:mt-20 lg:space-y-0 lg:pb-0"
+        >
+          {/* Progress rail — desktop */}
           <div className="pointer-events-none absolute -left-8 bottom-0 top-0 hidden w-px bg-line lg:block xl:-left-12">
             <motion.span
               style={reduce ? { scaleY: 1 } : { scaleY: rail }}

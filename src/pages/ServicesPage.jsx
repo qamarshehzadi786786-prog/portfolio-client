@@ -1,14 +1,16 @@
 
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  AnimatePresence,
   motion,
-  useReducedMotion,
+  useMotionTemplate,
+  useMotionValue,
   useScroll,
+  useSpring,
   useTransform,
 } from 'framer-motion'
 
-import Cursor from '../components/Cursor'
 import Footer from '../components/Footer'
 import Eyebrow from '../components/Eyebrow'
 
@@ -167,331 +169,803 @@ const steps = [
   },
 ]
 
-function OrbitalVisual({ service, reducedMotion }) {
+const floaters = [
+  { s: '§', x: '8%', y: '22%', d: 7 },
+  { s: '∑', x: '48%', y: '14%', d: 9 },
+  { s: '⌘', x: '56%', y: '78%', d: 8 },
+  { s: '↗', x: '14%', y: '72%', d: 10 },
+  { s: '✳', x: '92%', y: '18%', d: 6 },
+]
+
+const marqueeWords = [
+  'BUSINESS STRATEGY',
+  'FINANCIAL THINKING',
+  'DIGITAL DEVELOPMENT',
+  'CREATIVE GROWTH',
+  'INTELLIGENT AUTOMATION',
+]
+
+/* ---------- REUSABLE COMPONENTS ---------- */
+
+function Ring({
+  className = '',
+  duration = 30,
+  reverse = false,
+  dashed = false,
+}) {
   return (
-    <div className="group/visual relative flex min-h-[260px] items-center justify-center overflow-hidden border border-[#C8A96A]/15 bg-[#14120F] sm:min-h-[310px]">
-      {/* Fine grid */}
-      <div
-        className="absolute inset-0 opacity-[0.12]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
+    <motion.div
+      animate={{ rotate: reverse ? -360 : 360 }}
+      transition={{ duration, repeat: Infinity, ease: 'linear' }}
+      className={`absolute rounded-full border ${
+        dashed ? 'border-dashed' : ''
+      } border-[#C8A96A]/30 ${className}`}
+    >
+      <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#C8A96A] shadow-[0_0_18px_#C8A96A]" />
+    </motion.div>
+  )
+}
+
+function Glow({ className = '' }) {
+  return (
+    <motion.div
+      animate={{
+        scale: [0.85, 1.25, 0.85],
+        opacity: [0.25, 0.6, 0.25],
+      }}
+      transition={{
+        duration: 5,
+        repeat: Infinity,
+        ease: 'easeInOut',
+      }}
+      className={`pointer-events-none absolute rounded-full bg-[#C8A96A]/25 blur-3xl ${className}`}
+    />
+  )
+}
+
+function Cube({ size = 150, duration = 22, reverse = false }) {
+  const half = size / 2
+
+  const faces = [
+    `rotateY(0deg) translateZ(${half}px)`,
+    `rotateY(90deg) translateZ(${half}px)`,
+    `rotateY(180deg) translateZ(${half}px)`,
+    `rotateY(270deg) translateZ(${half}px)`,
+    `rotateX(90deg) translateZ(${half}px)`,
+    `rotateX(-90deg) translateZ(${half}px)`,
+  ]
+
+  const turn = reverse ? -360 : 360
+
+  return (
+    <div
+      style={{
+        perspective: 900,
+        width: size,
+        height: size,
+      }}
+    >
+      <motion.div
+        animate={{ rotateX: turn, rotateY: turn }}
+        transition={{
+          duration,
+          repeat: Infinity,
+          ease: 'linear',
         }}
-      />
-
-      {/* Warm radial light */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(200,169,106,0.16),transparent_65%)]" />
-
-      {/* Outer rotating ring */}
-      <motion.div
-        animate={reducedMotion ? {} : { rotate: 360 }}
-        transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
-        className="absolute h-56 w-56 rounded-full border border-[#C8A96A]/30 sm:h-64 sm:w-64"
+        style={{
+          transformStyle: 'preserve-3d',
+          width: size,
+          height: size,
+          position: 'relative',
+        }}
       >
-        <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#C8A96A] shadow-[0_0_18px_#C8A96A]" />
-        <span className="absolute bottom-5 right-5 h-1.5 w-1.5 rounded-full bg-[#C8A96A]/70" />
+        {faces.map((transform) => (
+          <div
+            key={transform}
+            style={{
+              transform,
+              width: size,
+              height: size,
+              position: 'absolute',
+              backfaceVisibility: 'visible',
+            }}
+            className="border border-[#C8A96A]/60 bg-[#C8A96A]/[0.06]"
+          />
+        ))}
       </motion.div>
+    </div>
+  )
+}
 
-      {/* Inner rotating ring */}
-      <motion.div
-        animate={reducedMotion ? {} : { rotate: -360 }}
-        transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-        className="absolute h-40 w-40 rounded-full border border-dashed border-[#C8A96A]/35 sm:h-48 sm:w-48"
-      >
-        <span className="absolute bottom-2 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#C8A96A]/80" />
-      </motion.div>
-
-      {/* Center glow */}
-      <motion.div
-        animate={
-          reducedMotion
-            ? {}
-            : { scale: [0.85, 1.2, 0.85], opacity: [0.2, 0.5, 0.2] }
-        }
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute h-32 w-32 rounded-full bg-[#C8A96A]/20 blur-3xl"
-      />
-
-      {/* Center symbol */}
-      <motion.div
-        animate={reducedMotion ? {} : { y: [0, -8, 0], rotateY: [0, 12, 0] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative z-10 flex flex-col items-center"
-      >
-        <span className="font-serif text-7xl text-[#D8BC83] drop-shadow-[0_0_25px_rgba(200,169,106,0.25)] sm:text-8xl">
-          {service.symbol}
+function SplitText({ text, delay = 0, className = '' }) {
+  return (
+    <span className={`inline-block ${className}`} aria-label={text}>
+      {text.split('').map((ch, i) => (
+        <span
+          key={i}
+          className="inline-block overflow-hidden align-bottom"
+          aria-hidden="true"
+        >
+          <motion.span
+            initial={{ y: '115%', rotate: 8 }}
+            animate={{ y: 0, rotate: 0 }}
+            transition={{
+              duration: 0.9,
+              delay: delay + i * 0.045,
+              ease,
+            }}
+            className="inline-block"
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </motion.span>
         </span>
+      ))}
+    </span>
+  )
+}
 
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          {service.words.map((word) => (
-            <span
-              key={word}
-              className="border border-[#C8A96A]/20 bg-black/20 px-2 py-1 text-[8px] tracking-[0.2em] text-white/50"
-            >
-              {word}
-            </span>
-          ))}
+function Reveal({ children, delay = 0, className = '' }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.9,
+        delay,
+        ease,
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/* ---------- HERO 3D VISUAL ---------- */
+
+function HeroVisual() {
+  return (
+    <div className="relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center sm:max-w-[500px] lg:max-w-none">
+      <Glow className="h-48 w-48 sm:h-64 sm:w-64 lg:h-72 lg:w-72" />
+
+      <Ring
+        className="h-[88%] w-[88%]"
+        duration={50}
+      />
+
+      <Ring
+        className="h-[68%] w-[68%]"
+        duration={34}
+        reverse
+        dashed
+      />
+
+      <Ring
+        className="h-[48%] w-[48%]"
+        duration={25}
+      />
+
+      <motion.div
+        animate={{
+          y: [0, -10, 0],
+          rotate: [0, 3, 0],
+        }}
+        transition={{
+          duration: 6,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+        className="relative flex items-center justify-center"
+        style={{
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        <Cube
+          size={typeof window !== 'undefined' && window.innerWidth < 640 ? 85 : 145}
+          duration={24}
+        />
+
+        <div className="absolute">
+          <Cube
+            size={typeof window !== 'undefined' && window.innerWidth < 640 ? 48 : 82}
+            duration={15}
+            reverse
+          />
         </div>
       </motion.div>
 
-      <span className="absolute bottom-5 left-5 text-[9px] tracking-[0.2em] text-white/30">
-        FIELD OF EXPERTISE
+      <motion.span
+        animate={{ y: [0, -12, 0], opacity: [0.5, 1, 0.5] }}
+        transition={{
+          duration: 4,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+        className="absolute right-[17%] top-[18%] h-3 w-3 rounded-full bg-[#C8A96A] shadow-[0_0_20px_#C8A96A]"
+      />
+
+      <motion.span
+        animate={{ y: [0, 12, 0], opacity: [0.4, 1, 0.4] }}
+        transition={{
+          duration: 5,
+          repeat: Infinity,
+          ease: 'easeInOut',
+        }}
+        className="absolute bottom-[18%] left-[12%] h-3 w-3 rounded-full bg-[#C8A96A] shadow-[0_0_20px_#C8A96A]"
+      />
+
+      <span className="absolute right-[5%] top-[5%] font-serif text-3xl text-[#C8A96A]/25 sm:text-5xl">
+        ✳
       </span>
 
-      <span className="absolute right-5 top-5 font-serif text-2xl text-[#C8A96A]/30">
-        {service.number}
+      <span className="absolute bottom-[8%] left-[5%] font-serif text-3xl text-[#C8A96A]/25 sm:text-5xl">
+        §
       </span>
     </div>
   )
 }
 
-function ServiceSection({ service, index, reducedMotion }) {
+/* ---------- SERVICE 3D VISUAL ---------- */
+
+function TiltVisual({ service }) {
+  const mx = useMotionValue(0)
+  const my = useMotionValue(0)
+
+  const rx = useSpring(
+    useTransform(my, [-0.5, 0.5], [12, -12]),
+    { stiffness: 140, damping: 16 }
+  )
+
+  const ry = useSpring(
+    useTransform(mx, [-0.5, 0.5], [-14, 14]),
+    { stiffness: 140, damping: 16 }
+  )
+
+  const move = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+
+    if (!r.width || !r.height) return
+
+    mx.set((e.clientX - r.left) / r.width - 0.5)
+    my.set((e.clientY - r.top) / r.height - 0.5)
+  }
+
+  const leave = () => {
+    mx.set(0)
+    my.set(0)
+  }
+
   return (
-    <motion.article
-      initial={reducedMotion ? false : { opacity: 0, y: 55 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.85, ease }}
-      style={{ transformPerspective: 1200 }}
-      whileHover={reducedMotion ? {} : { rotateX: -0.35 }}
-      className="group relative isolate py-14 sm:py-20"
+    <div
+      className="w-full min-w-0"
+      style={{ perspective: 1100 }}
+      onMouseMove={move}
+      onMouseLeave={leave}
     >
-      {/* Inset hover frame */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 inset-y-3 z-0 rounded-[2px] border border-transparent transition-colors duration-500 group-hover:border-[#C8A96A]/30 sm:inset-x-5 sm:inset-y-4"
-      />
+      <motion.div
+        style={{
+          rotateX: rx,
+          rotateY: ry,
+          transformStyle: 'preserve-3d',
+        }}
+        className="relative flex min-h-[240px] w-full items-center justify-center overflow-hidden border border-[#C8A96A]/25 bg-[#14120F] sm:min-h-[300px] md:min-h-[340px]"
+      >
+        <div
+          className="absolute inset-0 opacity-[0.1]"
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px)',
+            backgroundSize: '34px 34px',
+          }}
+        />
 
-      <div className="relative z-10 grid gap-10 px-5 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 sm:px-8">
-        {/* SERVICE INTRO */}
-        <div className="relative">
-          <div className="mb-8 flex items-center justify-between">
-            <span className="text-[10px] tracking-[0.24em] text-[#C8A96A]">
-              {service.code}
-            </span>
+        <Glow className="h-32 w-32 sm:h-40 sm:w-40" />
 
-            <span className="font-serif text-6xl text-white/[0.07] transition-colors duration-500 group-hover:text-[#C8A96A]/25">
-              {service.number}
-            </span>
-          </div>
+        <Ring
+          className="h-44 w-44 sm:h-60 sm:w-60 md:h-72 md:w-72"
+          duration={28}
+        />
 
-          <h2 className="max-w-xl font-serif text-4xl leading-[1.12] text-[#F1EDE4] transition-colors duration-500 group-hover:text-white sm:text-5xl lg:text-6xl">
-            {service.title}
-          </h2>
+        <Ring
+          className="h-36 w-36 sm:h-44 sm:w-44 md:h-52 md:w-52"
+          duration={18}
+          reverse
+          dashed
+        />
 
-          <p className="mt-5 font-serif text-xl italic text-[#C8A96A]">
-            {service.subtitle}
-          </p>
+        <Ring
+          className="h-24 w-24 sm:h-28 sm:w-28 md:h-32 md:w-32"
+          duration={12}
+        />
 
-          <p className="mt-6 max-w-lg text-sm leading-8 text-white/50">
-            {service.description}
-          </p>
-
-          <Link
-            to={`/contact?service=${encodeURIComponent(service.title)}`}
-            className="group/link mt-9 inline-flex items-center gap-4 border-b border-[#C8A96A]/40 pb-3 text-[10px] tracking-[0.18em] text-[#C8A96A] transition-all duration-300 hover:border-[#E8D2A5] hover:text-[#E8D2A5]"
+        <motion.div
+          style={{ transform: 'translateZ(60px)' }}
+          animate={{ y: [0, -12, 0] }}
+          transition={{
+            duration: 4,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          className="relative z-10 flex max-w-full flex-col items-center"
+        >
+          <motion.span
+            initial={{ scale: 0.4, rotate: -90, opacity: 0 }}
+            animate={{ scale: 1, rotate: 0, opacity: 1 }}
+            transition={{ duration: 0.8, ease }}
+            className="font-serif text-6xl text-[#E8D2A5] drop-shadow-[0_0_30px_rgba(200,169,106,0.45)] sm:text-8xl md:text-9xl"
           >
-            DISCUSS THIS SERVICE
-            <span className="text-base transition-transform duration-300 group-hover/link:translate-x-2">
-              ↗
-            </span>
-          </Link>
+            {service.symbol}
+          </motion.span>
+
+          <div className="mt-5 flex max-w-full flex-wrap justify-center gap-2 px-3">
+            {service.words.map((word, i) => (
+              <motion.span
+                key={word}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  delay: 0.3 + i * 0.1,
+                  duration: 0.5,
+                  ease,
+                }}
+                className="border border-[#C8A96A]/30 bg-black/30 px-2 py-1 text-[7px] tracking-[0.12em] text-white/60 sm:text-[8px] sm:tracking-[0.2em]"
+              >
+                {word}
+              </motion.span>
+            ))}
+          </div>
+        </motion.div>
+
+        <span className="absolute right-3 top-3 font-serif text-xl text-[#C8A96A]/35 sm:right-5 sm:top-4 sm:text-3xl">
+          {service.number}
+        </span>
+
+        <span className="absolute bottom-3 left-3 text-[7px] tracking-[0.15em] text-white/30 sm:bottom-4 sm:left-5 sm:text-[9px] sm:tracking-[0.2em]">
+          FIELD OF EXPERTISE
+        </span>
+      </motion.div>
+    </div>
+  )
+}
+
+/* ---------- INTERACTIVE SERVICE EXPLORER ---------- */
+
+function ServiceExplorer() {
+  const [active, setActive] = useState(0)
+  const s = services[active]
+
+  return (
+    <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14 xl:gap-16">
+
+      {/* ALL SERVICE OPTIONS */}
+
+      <div className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 lg:gap-0">
+          {services.map((item, i) => {
+            const on = i === active
+
+            return (
+              <motion.button
+                key={item.number}
+                type="button"
+                onClick={() => setActive(i)}
+                className={`group relative flex min-h-[76px] w-full min-w-0 items-center border-b px-3 py-4 text-left transition-all duration-300 sm:px-4 lg:min-h-[88px] lg:py-5 lg:pl-5 ${
+                  on
+                    ? 'border-[#C8A96A]/60 bg-[#C8A96A]/[0.06]'
+                    : 'border-white/10 hover:bg-white/[0.03]'
+                }`}
+              >
+                {on && (
+                  <motion.span
+                    layoutId="rail"
+                    className="absolute inset-y-0 left-0 w-[2px] bg-[#C8A96A] shadow-[0_0_14px_#C8A96A]"
+                    transition={{ duration: 0.5, ease }}
+                  />
+                )}
+
+                <span
+                  className={`shrink-0 font-serif text-xl transition-colors sm:text-2xl ${
+                    on
+                      ? 'text-[#C8A96A]'
+                      : 'text-white/25 group-hover:text-white/50'
+                  }`}
+                >
+                  {item.number}
+                </span>
+
+                <span
+                  className={`ml-4 min-w-0 flex-1 font-serif text-base leading-snug transition-all sm:text-lg lg:text-xl xl:text-2xl ${
+                    on
+                      ? 'text-[#F1EDE4] lg:translate-x-2'
+                      : 'text-white/45 group-hover:text-white/80'
+                  }`}
+                >
+                  {item.title}
+                </span>
+
+                <motion.span
+                  animate={{
+                    opacity: on ? 1 : 0.35,
+                    x: on ? 0 : -5,
+                  }}
+                  className="ml-2 shrink-0 text-[#C8A96A]"
+                >
+                  ↗
+                </motion.span>
+              </motion.button>
+            )
+          })}
         </div>
 
-        {/* VISUAL + DETAILS */}
-        <div>
-          <motion.div
-            whileHover={
-              reducedMotion
-                ? {}
-                : { scale: 1.015, rotateY: 1.5, rotateX: -1 }
-            }
-            transition={{ duration: 0.6, ease }}
-            style={{ transformPerspective: 1000 }}
-            className="relative"
-          >
-            <OrbitalVisual
-              service={service}
-              reducedMotion={reducedMotion}
-            />
-          </motion.div>
+        <p className="mt-4 text-[9px] tracking-[0.16em] text-white/25">
+          SELECT A SERVICE TO EXPLORE
+        </p>
+      </div>
 
-          <div className="mt-9 grid gap-9 sm:grid-cols-2">
-            <div>
+      {/* SELECTED SERVICE DETAILS */}
+
+      <div className="min-w-0">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={s.number}
+            initial={{
+              opacity: 0,
+              y: 30,
+              filter: 'blur(8px)',
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              filter: 'blur(0px)',
+            }}
+            exit={{
+              opacity: 0,
+              y: -20,
+              filter: 'blur(6px)',
+            }}
+            transition={{ duration: 0.5, ease }}
+            className="min-w-0"
+          >
+            <span className="text-[10px] tracking-[0.24em] text-[#C8A96A]">
+              {s.code}
+            </span>
+
+            <h3 className="mt-4 max-w-full break-words font-serif text-[clamp(1.8rem,6vw,3.5rem)] leading-tight">
+              {s.title}
+            </h3>
+
+            <p className="mt-3 font-serif text-base italic text-[#C8A96A] sm:text-xl">
+              {s.subtitle}
+            </p>
+
+            <p className="mt-5 max-w-xl text-sm leading-7 text-white/55 sm:leading-8">
+              {s.description}
+            </p>
+
+            <div className="mt-7 sm:mt-8">
+              <TiltVisual service={s} />
+            </div>
+
+            {/* INCLUDED SERVICES */}
+
+            <div className="mt-8 sm:mt-9">
               <span className="text-[10px] tracking-[0.22em] text-[#C8A96A]">
                 WHAT'S INCLUDED
               </span>
 
-              <ul className="mt-5 space-y-3">
-                {service.services.map((item, itemIndex) => (
-                  <motion.li
+              <div className="mt-4 flex flex-wrap gap-2">
+                {s.services.map((item, i) => (
+                  <motion.span
                     key={item}
-                    initial={reducedMotion ? false : { opacity: 0, x: 15 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
+                    initial={{
+                      opacity: 0,
+                      scale: 0.8,
+                      y: 12,
+                    }}
+                    animate={{
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                    }}
                     transition={{
+                      delay: 0.15 + i * 0.05,
                       duration: 0.45,
-                      delay: itemIndex * 0.04,
                       ease,
                     }}
-                    className="flex items-start gap-3 text-sm leading-6 text-white/65 transition-colors hover:text-[#E8D2A5]"
+                    whileHover={{
+                      y: -4,
+                      scale: 1.04,
+                      borderColor: '#C8A96A',
+                      color: '#E8D2A5',
+                    }}
+                    className="max-w-full cursor-default break-words border border-white/15 bg-white/[0.03] px-3 py-2 text-xs text-white/70 sm:px-3.5"
                   >
-                    <span className="mt-0.5 text-xs text-[#C8A96A]">↗</span>
                     {item}
-                  </motion.li>
+                  </motion.span>
                 ))}
-              </ul>
+              </div>
             </div>
 
-            <div>
-              <span className="text-[10px] tracking-[0.22em] text-[#C8A96A]">
-                EXPECTED DELIVERABLES
+            {/* DELIVERABLES */}
+
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:mt-9 sm:grid-cols-2">
+              {s.deliverables.map((d, i) => (
+                <motion.div
+                  key={d}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    delay: 0.3 + i * 0.08,
+                    duration: 0.5,
+                    ease,
+                  }}
+                  whileHover={{ y: -5 }}
+                  className="flex min-w-0 items-start gap-3 border border-[#C8A96A]/15 bg-[#14120F] p-4 text-sm text-white/70 transition-colors hover:border-[#C8A96A]/50"
+                >
+                  <motion.span
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 8,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    className="shrink-0 text-[#C8A96A]"
+                  >
+                    ✦
+                  </motion.span>
+
+                  <span className="break-words">{d}</span>
+                </motion.div>
+              ))}
+            </div>
+
+            <p className="mt-7 border-l border-[#C8A96A]/45 pl-4 text-xs leading-6 text-white/40 sm:mt-8">
+              {s.note}
+            </p>
+
+            <Link
+              to={`/contact?service=${encodeURIComponent(s.title)}`}
+              className="group/link mt-8 inline-flex max-w-full items-center gap-3 border-b border-[#C8A96A]/40 pb-3 text-[9px] tracking-[0.14em] text-[#C8A96A] transition-all hover:border-[#E8D2A5] hover:text-[#E8D2A5] sm:mt-9 sm:gap-4 sm:text-[10px] sm:tracking-[0.18em]"
+            >
+              DISCUSS THIS SERVICE
+
+              <span className="text-base transition-transform duration-300 group-hover/link:translate-x-2">
+                ↗
               </span>
-
-              <ul className="mt-5 space-y-3">
-                {service.deliverables.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm leading-6 text-white/65"
-                  >
-                    <span className="mt-0.5 text-xs text-[#C8A96A]">✦</span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <p className="mt-7 border-l border-[#C8A96A]/45 pl-4 text-xs leading-6 text-white/40">
-                {service.note}
-              </p>
-            </div>
-          </div>
-        </div>
+            </Link>
+          </motion.div>
+        </AnimatePresence>
       </div>
-    </motion.article>
+    </div>
   )
 }
 
+/* ---------- MAIN SERVICES PAGE ---------- */
+
 export default function ServicesPage() {
-  const reducedMotion = useReducedMotion()
   const heroRef = useRef(null)
+
+  const { scrollYProgress: page } = useScroll()
+
+  const bar = useSpring(page, {
+    stiffness: 120,
+    damping: 24,
+  })
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   })
 
-  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.2])
+  const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '25%'])
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.9], [1, 0.1])
+
+  const sx = useMotionValue(50)
+  const sy = useMotionValue(40)
+
+  const spot = useMotionTemplate`
+    radial-gradient(
+      520px circle at ${sx}% ${sy}%,
+      rgba(200,169,106,0.2),
+      transparent 65%
+    )
+  `
+
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect()
+
+    if (!r.width || !r.height) return
+
+    sx.set(((e.clientX - r.left) / r.width) * 100)
+    sy.set(((e.clientY - r.top) / r.height) * 100)
+  }
 
   return (
     <>
-      <Cursor />
+      {/* SCROLL PROGRESS */}
 
-      <main className="overflow-hidden bg-[#090908] text-[#F1EDE4]">
+      <motion.div
+        style={{ scaleX: bar }}
+        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-[#C8A96A] shadow-[0_0_12px_#C8A96A]"
+      />
+
+      <motion.main
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -30 }}
+        transition={{ duration: 0.7, ease }}
+        className="w-full max-w-full overflow-x-clip bg-[#090908] text-[#F1EDE4]"
+      >
+
         {/* HERO */}
+
         <section
           ref={heroRef}
-          className="relative flex min-h-[85vh] items-center overflow-hidden border-b border-white/10 px-5 pb-24 pt-36 sm:px-10 lg:min-h-screen lg:px-16"
+          onMouseMove={onMove}
+          className="relative flex min-h-screen items-center overflow-hidden border-b border-white/10 px-4 pb-12 pt-28 sm:px-8 sm:pb-16 sm:pt-32 md:px-10 lg:px-16 lg:pt-36"
         >
           <motion.div
-            style={reducedMotion ? {} : { y: heroY, opacity: heroOpacity }}
+            style={{ background: spot }}
+            className="pointer-events-none absolute inset-0"
+          />
+
+          <motion.div
+            style={{ y: heroY, opacity: heroOpacity }}
             className="pointer-events-none absolute inset-0"
           >
-            <div className="absolute -right-40 top-10 h-[560px] w-[560px] rounded-full border border-[#C8A96A]/10" />
-            <div className="absolute -right-20 top-28 h-[420px] w-[420px] rounded-full border border-[#C8A96A]/15" />
-            <div className="absolute right-10 top-52 h-64 w-64 rounded-full bg-[#C8A96A]/10 blur-[110px]" />
-
-            <motion.div
-              animate={reducedMotion ? {} : { rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-              className="absolute right-[12%] top-[24%] hidden h-72 w-72 rounded-full border border-dashed border-[#C8A96A]/30 lg:block"
-            >
-              <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-[#C8A96A] shadow-[0_0_20px_#C8A96A]" />
-            </motion.div>
-
-            <motion.div
-              animate={reducedMotion ? {} : { rotate: -360 }}
-              transition={{ duration: 75, repeat: Infinity, ease: 'linear' }}
-              className="absolute right-[15%] top-[28%] hidden h-60 w-60 rounded-full border border-[#C8A96A]/10 lg:block"
-            />
+            {floaters.map((f, i) => (
+              <motion.span
+                key={i}
+                style={{ left: f.x, top: f.y }}
+                animate={{
+                  y: [0, -30, 0],
+                  rotate: [0, 15, 0],
+                }}
+                transition={{
+                  duration: f.d,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                  delay: i * 0.6,
+                }}
+                className="absolute font-serif text-2xl text-[#C8A96A]/20 sm:text-5xl lg:text-7xl"
+              >
+                {f.s}
+              </motion.span>
+            ))}
           </motion.div>
 
-          <div className="relative z-10 mx-auto w-full max-w-7xl">
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 25 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease }}
-            >
-              <Eyebrow>15 / PROFESSIONAL SERVICES</Eyebrow>
-            </motion.div>
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-4 xl:gap-8">
 
-            <motion.h1
-              initial={reducedMotion ? false : { opacity: 0, y: 70 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.1, delay: 0.1, ease }}
-              className="mt-9 max-w-5xl font-serif text-[clamp(3.5rem,9vw,8.5rem)] leading-[0.98] tracking-tight"
-            >
-              Ideas into
-              <br />
-              <span className="italic text-[#C8A96A]">action.</span>
-            </motion.h1>
+            {/* LEFT CONTENT */}
 
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4, ease }}
-              className="mt-12 flex flex-col justify-between gap-8 border-t border-white/10 pt-7 sm:flex-row sm:items-end"
-            >
-              <p className="max-w-xl text-sm leading-8 text-white/50 sm:text-base">
-                From business foundations to digital innovation, explore
-                professional services designed to support ideas, operations
-                and growth.
-              </p>
-
-              <a
-                href="#service-list"
-                className="group inline-flex w-fit items-center gap-4 text-[10px] tracking-[0.2em] text-[#C8A96A]"
+            <div className="relative z-10 min-w-0">
+              <motion.div
+                initial={{ opacity: 0, y: 25 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease }}
               >
-                EXPLORE SERVICES
-                <span className="transition-transform duration-300 group-hover:translate-y-2">
-                  ↓
+                <Eyebrow>15 / PROFESSIONAL SERVICES</Eyebrow>
+              </motion.div>
+
+              <h1 className="mt-7 max-w-full font-serif text-[clamp(2.8rem,9vw,7.5rem)] leading-[1.02] tracking-tight sm:mt-9 lg:text-[clamp(4rem,7vw,7.5rem)]">
+                <span className="block pb-2">
+                  <SplitText text="Ideas into" delay={0.2} />
                 </span>
-              </a>
+
+                <span className="block overflow-hidden pb-3">
+                  <motion.span
+                    initial={{ y: '110%' }}
+                    animate={{
+                      y: 0,
+                      backgroundPosition: ['0% 50%', '200% 50%'],
+                    }}
+                    transition={{
+                      y: {
+                        duration: 1.1,
+                        delay: 0.8,
+                        ease,
+                      },
+                      backgroundPosition: {
+                        duration: 5,
+                        repeat: Infinity,
+                        ease: 'linear',
+                      },
+                    }}
+                    className="inline-block bg-gradient-to-r from-[#C8A96A] via-[#F6E7C1] to-[#C8A96A] bg-[length:200%_100%] bg-clip-text italic text-transparent"
+                  >
+                    action.
+                  </motion.span>
+                </span>
+              </h1>
+
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.8,
+                  delay: 1.1,
+                  ease,
+                }}
+                className="mt-8 flex w-full max-w-3xl flex-col justify-between gap-6 border-t border-white/10 pt-6 sm:mt-12 sm:flex-row sm:items-end sm:gap-8 sm:pt-7"
+              >
+                <p className="max-w-md text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
+                  From business foundations to digital innovation, explore
+                  professional services designed to support ideas, operations
+                  and growth.
+                </p>
+
+                <a
+                  href="#service-list"
+                  className="inline-flex w-fit shrink-0 items-center gap-4 text-[10px] tracking-[0.2em] text-[#C8A96A]"
+                >
+                  EXPLORE SERVICES
+
+                  <motion.span
+                    animate={{ y: [0, 8, 0] }}
+                    transition={{
+                      duration: 1.6,
+                      repeat: Infinity,
+                    }}
+                  >
+                    ↓
+                  </motion.span>
+                </a>
+              </motion.div>
+            </div>
+
+            {/* RIGHT 3D VISUAL */}
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.85, x: 30 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{
+                duration: 1.2,
+                delay: 0.4,
+                ease,
+              }}
+              className="relative z-0 mx-auto w-full min-w-0 max-w-[480px] lg:max-w-none"
+            >
+              <HeroVisual />
             </motion.div>
           </div>
-
-          <span className="absolute bottom-9 right-10 hidden text-[9px] tracking-[0.22em] text-white/30 lg:block">
-            FINANCE / BUSINESS / TECHNOLOGY
-          </span>
         </section>
 
-        {/* MOVING TEXT */}
-        <section className="overflow-hidden border-b border-white/10 bg-[#100F0C] py-5">
+        {/* MARQUEE */}
+
+        <section className="overflow-hidden border-b border-white/10 bg-[#100F0C] py-4 sm:py-5">
           <motion.div
-            animate={reducedMotion ? {} : { x: ['0%', '-50%'] }}
+            animate={{ x: ['0%', '-50%'] }}
             transition={{
-              duration: 30,
+              duration: 26,
               repeat: Infinity,
               ease: 'linear',
             }}
-            className="flex w-max gap-10 whitespace-nowrap"
+            className="flex w-max whitespace-nowrap"
           >
-            {[0, 1].map((repeat) => (
-              <div key={repeat} className="flex items-center gap-10">
-                {[
-                  'BUSINESS STRATEGY',
-                  'FINANCIAL THINKING',
-                  'DIGITAL DEVELOPMENT',
-                  'CREATIVE GROWTH',
-                  'INTELLIGENT AUTOMATION',
-                ].map((item) => (
+            {[0, 1].map((r) => (
+              <div
+                key={r}
+                className="flex items-center gap-7 pr-7 sm:gap-10 sm:pr-10"
+              >
+                {marqueeWords.map((t) => (
                   <span
-                    key={item}
-                    className="flex items-center gap-10 text-[10px] tracking-[0.25em] text-white/35"
+                    key={t}
+                    className="flex items-center gap-7 text-[8px] tracking-[0.16em] text-white/40 sm:gap-10 sm:text-[10px] sm:tracking-[0.25em]"
                   >
-                    {item}
-                    <span className="text-[#C8A96A]">✳</span>
+                    {t}
+
+                    <motion.span
+                      animate={{ rotate: 360 }}
+                      transition={{
+                        duration: 6,
+                        repeat: Infinity,
+                        ease: 'linear',
+                      }}
+                      className="text-[#C8A96A]"
+                    >
+                      ✳
+                    </motion.span>
                   </span>
                 ))}
               </div>
@@ -500,17 +974,19 @@ export default function ServicesPage() {
         </section>
 
         {/* INTRO */}
-        <section className="bg-[#0D0C0A] px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
-          <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[0.7fr_1.3fr] md:items-start">
+
+        <section className="relative overflow-hidden bg-[#0D0C0A] px-4 py-16 sm:px-8 sm:py-20 md:px-10 md:py-24 lg:px-16 lg:py-32">
+          <Ring
+            className="-left-40 top-10 h-96 w-96"
+            duration={70}
+            dashed
+          />
+
+          <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 gap-8 sm:gap-10 md:grid-cols-[0.7fr_1.3fr]">
             <Eyebrow>THE APPROACH</Eyebrow>
 
-            <motion.div
-              initial={reducedMotion ? false : { opacity: 0, y: 45 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.9, ease }}
-            >
-              <h2 className="max-w-4xl font-serif text-4xl leading-[1.2] text-[#F1EDE4] sm:text-5xl lg:text-6xl">
+            <Reveal>
+              <h2 className="max-w-4xl font-serif text-3xl leading-[1.2] sm:text-5xl lg:text-6xl">
                 Different challenges.
                 <br />
                 <span className="italic text-[#C8A96A]">
@@ -518,106 +994,124 @@ export default function ServicesPage() {
                 </span>
               </h2>
 
-              <p className="mt-7 max-w-2xl text-sm leading-8 text-white/45">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{
+                  duration: 1.2,
+                  delay: 0.3,
+                  ease,
+                }}
+                className="mt-8 h-px w-40 origin-left bg-[#C8A96A]"
+              />
+
+              <p className="mt-7 max-w-2xl text-sm leading-7 text-white/45 sm:leading-8">
                 Every engagement begins with understanding the requirement,
                 defining the scope and agreeing on the right delivery approach.
                 The focus is on clear communication and purposeful execution.
               </p>
-            </motion.div>
+            </Reveal>
           </div>
         </section>
 
-        {/* SERVICES */}
+        {/* AREAS OF EXPERTISE */}
+
         <section
           id="service-list"
-          className="scroll-mt-20 bg-[#100F0D] px-5 py-10 sm:px-10 lg:px-16"
+          className="scroll-mt-20 overflow-hidden bg-[#100F0D] px-4 py-14 sm:px-8 sm:py-16 md:px-10 lg:px-16 lg:py-24"
         >
           <div className="mx-auto max-w-7xl">
-            <div className="flex flex-col justify-between gap-6 border-b border-white/10 py-12 sm:flex-row sm:items-end">
-              <div>
+            <Reveal className="mb-10 flex min-w-0 flex-col justify-between gap-6 border-b border-white/10 pb-8 sm:mb-14 sm:flex-row sm:items-end sm:pb-10">
+              <div className="min-w-0">
                 <Eyebrow>WHAT CAN BE BUILT TOGETHER</Eyebrow>
 
-                <h2 className="mt-5 font-serif text-4xl text-[#F1EDE4] sm:text-5xl">
-                  Areas of <span className="italic text-[#C8A96A]">expertise.</span>
+                <h2 className="mt-5 font-serif text-3xl sm:text-5xl">
+                  Areas of{' '}
+                  <span className="italic text-[#C8A96A]">
+                    expertise.
+                  </span>
                 </h2>
               </div>
 
-              <span className="text-[10px] tracking-[0.2em] text-white/35">
+              <span className="shrink-0 text-[9px] tracking-[0.2em] text-white/35 sm:text-[10px]">
                 05 SERVICE AREAS
               </span>
-            </div>
+            </Reveal>
 
-            {services.map((service, index) => (
-              <ServiceSection
-                key={service.number}
-                service={service}
-                index={index}
-                reducedMotion={reducedMotion}
-              />
-            ))}
+            <ServiceExplorer />
           </div>
         </section>
 
         {/* PROCESS */}
-        <section className="relative overflow-hidden border-y border-white/10 bg-[#0B0A09] px-5 py-24 sm:px-10 lg:px-16 lg:py-32">
-          <motion.div
-            animate={reducedMotion ? {} : { rotate: 360 }}
-            transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute -right-32 top-10 h-96 w-96 rounded-full border border-[#C8A96A]/10"
+
+        <section className="relative overflow-hidden border-y border-white/10 bg-[#0B0A09] px-4 py-16 sm:px-8 sm:py-20 md:px-10 md:py-24 lg:px-16 lg:py-32">
+          <Ring
+            className="-right-32 top-10 h-96 w-96"
+            duration={60}
+            dashed
           />
 
-          <div className="pointer-events-none absolute -right-20 top-20 h-72 w-72 rounded-full bg-[#C8A96A]/10 blur-[110px]" />
-
           <div className="relative mx-auto max-w-7xl">
-            <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-              <div>
-                <Eyebrow>HOW WE WORK</Eyebrow>
+            <Eyebrow>HOW WE WORK</Eyebrow>
 
-                <h2 className="mt-7 max-w-xl font-serif text-5xl leading-tight text-[#F1EDE4] sm:text-6xl">
-                  The right people.
-                  <br />
-                  <span className="italic text-[#C8A96A]">The right process.</span>
-                </h2>
+            <Reveal>
+              <h2 className="mt-7 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl lg:text-6xl">
+                The right people.
+                <br />
+                <span className="italic text-[#C8A96A]">
+                  The right process.
+                </span>
+              </h2>
+            </Reveal>
 
-                <p className="mt-7 max-w-md text-sm leading-8 text-white/45">
-                  A clear process keeps expectations aligned and gives every
-                  project a defined direction from the beginning.
-                </p>
-              </div>
+            <div className="relative mt-10 grid grid-cols-1 gap-4 sm:mt-16 sm:gap-5 md:grid-cols-3 md:gap-6">
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.6, ease }}
+                className="absolute inset-x-0 top-0 hidden h-px origin-left bg-gradient-to-r from-[#C8A96A] to-transparent md:block"
+              />
 
-              <div>
-                {steps.map((step, index) => (
-                  <motion.div
-                    key={step.number}
-                    initial={reducedMotion ? false : { opacity: 0, x: 40 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.8,
-                      delay: index * 0.12,
-                      ease,
-                    }}
-                    className="group flex gap-7 border-b border-white/10 py-8 first:pt-0"
-                  >
-                    <span className="font-serif text-3xl text-[#C8A96A]/50 transition-colors duration-300 group-hover:text-[#C8A96A]">
-                      {step.number}
-                    </span>
+              {steps.map((st, i) => (
+                <motion.div
+                  key={st.number}
+                  initial={{
+                    opacity: 0,
+                    y: 60,
+                    rotateX: -15,
+                  }}
+                  whileInView={{
+                    opacity: 1,
+                    y: 0,
+                    rotateX: 0,
+                  }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.8,
+                    delay: i * 0.15,
+                    ease,
+                  }}
+                  whileHover={{ y: -10 }}
+                  className="group min-w-0 border border-white/10 bg-[#100F0C] p-5 pt-7 transition-colors duration-500 hover:border-[#C8A96A]/50 sm:p-8 sm:pt-10"
+                >
+                  <span className="font-serif text-5xl text-[#C8A96A]/40 transition-colors duration-500 group-hover:text-[#C8A96A]">
+                    {st.number}
+                  </span>
 
-                    <div>
-                      <h3 className="font-serif text-2xl text-[#F1EDE4] transition-colors group-hover:text-[#C8A96A] sm:text-3xl">
-                        {step.title}
-                      </h3>
+                  <h3 className="mt-6 font-serif text-2xl sm:text-3xl">
+                    {st.title}
+                  </h3>
 
-                      <p className="mt-3 max-w-md text-sm leading-7 text-white/45">
-                        {step.text}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                  <p className="mt-3 text-sm leading-7 text-white/45">
+                    {st.text}
+                  </p>
+                </motion.div>
+              ))}
             </div>
 
-            <p className="mt-12 max-w-4xl border-l border-[#C8A96A]/50 pl-5 text-xs leading-7 text-white/40">
+            <p className="mt-8 max-w-4xl border-l border-[#C8A96A]/50 pl-5 text-xs leading-7 text-white/40 sm:mt-12">
               Depending on the service and agreed scope, work may be owner-led
               or delivered with an associated specialist or development team.
               The delivery arrangement is confirmed before engagement.
@@ -626,56 +1120,74 @@ export default function ServicesPage() {
         </section>
 
         {/* CTA */}
-        <section className="bg-[#090908] px-5 py-24 sm:px-10 lg:px-16 lg:py-36">
+
+        <section className="bg-[#090908] px-4 py-16 sm:px-8 sm:py-20 md:px-10 md:py-24 lg:px-16 lg:py-36">
           <motion.div
-            initial={reducedMotion ? false : { opacity: 0, y: 55 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 55, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, ease }}
-            className="group relative mx-auto max-w-7xl overflow-hidden border border-[#C8A96A]/20 bg-[#12100D] px-7 py-16 sm:px-14 sm:py-24"
+            className="relative mx-auto max-w-7xl overflow-hidden border border-[#C8A96A]/25 bg-[#12100D] px-4 py-12 sm:px-8 sm:py-16 md:px-14 md:py-24"
           >
-            {/* Decorative rotating circles */}
-            <motion.div
-              animate={reducedMotion ? {} : { rotate: 360 }}
-              transition={{ duration: 55, repeat: Infinity, ease: 'linear' }}
-              className="pointer-events-none absolute -right-24 -top-36 h-[430px] w-[430px] rounded-full border border-[#C8A96A]/15"
+            <Ring
+              className="-right-24 -top-36 h-[430px] w-[430px]"
+              duration={55}
             />
 
-            <motion.div
-              animate={reducedMotion ? {} : { rotate: -360 }}
-              transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
-              className="pointer-events-none absolute -right-10 -top-24 h-[330px] w-[330px] rounded-full border border-dashed border-[#C8A96A]/20"
+            <Ring
+              className="-bottom-36 -left-24 h-[360px] w-[360px]"
+              duration={45}
+              reverse
+              dashed
             />
 
-            <div className="pointer-events-none absolute -right-10 top-10 h-64 w-64 rounded-full bg-[#C8A96A]/10 blur-[100px]" />
+            <Glow className="left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2" />
 
             <div className="relative z-10 mx-auto max-w-3xl text-center">
               <Eyebrow>HAVE A PROJECT IN MIND?</Eyebrow>
 
-              <h2 className="mt-8 font-serif text-4xl leading-tight text-[#F1EDE4] sm:text-6xl lg:text-7xl">
+              <h2 className="mt-7 font-serif text-[clamp(2.2rem,8vw,4.5rem)] leading-tight sm:mt-8 sm:text-6xl lg:text-7xl">
                 Let's make your
                 <br />
-                <span className="italic text-[#C8A96A]">next move.</span>
+                <span className="italic text-[#C8A96A]">
+                  next move.
+                </span>
               </h2>
 
-              <p className="mx-auto mt-7 max-w-lg text-sm leading-8 text-white/45">
+              <p className="mx-auto mt-6 max-w-lg text-sm leading-7 text-white/45 sm:mt-7 sm:leading-8">
                 Share your goals and requirements. Let's explore the right
                 direction for your next project.
               </p>
 
-              <Link
-                to="/contact"
-                className="group/button mt-10 inline-flex items-center gap-5 border border-[#C8A96A] bg-[#C8A96A] px-8 py-4 text-[10px] tracking-[0.18em] text-[#090908] transition-all duration-500 hover:bg-transparent hover:text-[#C8A96A]"
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{
+                  duration: 3,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+                className="mt-9 inline-block sm:mt-10"
               >
-                START A CONVERSATION
-                <span className="transition-transform duration-300 group-hover/button:translate-x-2">
-                  ↗
-                </span>
-              </Link>
+                <motion.div
+                  whileHover={{ scale: 1.07 }}
+                  whileTap={{ scale: 0.96 }}
+                >
+                  <Link
+                    to="/contact"
+                    className="group/button inline-flex max-w-full items-center justify-center gap-3 border border-[#C8A96A] bg-[#C8A96A] px-4 py-4 text-center text-[9px] tracking-[0.12em] text-[#090908] transition-all duration-500 hover:bg-transparent hover:text-[#C8A96A] sm:gap-5 sm:px-8 sm:text-[10px] sm:tracking-[0.18em]"
+                  >
+                    START A CONVERSATION
+
+                    <span className="transition-transform duration-300 group-hover/button:translate-x-2">
+                      ↗
+                    </span>
+                  </Link>
+                </motion.div>
+              </motion.div>
             </div>
           </motion.div>
         </section>
-      </main>
+      </motion.main>
 
       <Footer />
     </>

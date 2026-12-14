@@ -1,9 +1,7 @@
 
-import { useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import {
   motion,
-  useInView,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -78,17 +76,14 @@ const ventures = [
   },
 ]
 
-const ease = [0.22, 1, 0.36, 1]
-
 /* ---------------- PROJECT CARD ---------------- */
 
 function ProjectCard({ venture, index }) {
   const image = imagesByNumber[index + 1]
 
   return (
-    <article className="group relative flex h-full w-[82vw] max-w-[780px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#d8b878]/20 bg-[#171612] md:w-[68vw] lg:w-[760px]">
+    <article className="group relative flex h-full w-[calc(100vw-2.5rem)] max-w-[780px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#d8b878]/20 bg-[#171612] sm:w-[82vw] sm:rounded-2xl md:w-[68vw] lg:w-[760px]">
 
-      {/* PROJECT IMAGE */}
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#171612]">
 
         {image ? (
@@ -102,35 +97,31 @@ function ProjectCard({ venture, index }) {
           </div>
         ) : (
           <div className="flex h-full items-center justify-center">
-            <span className="font-serif text-8xl text-[#d8b878]/40">
+            <span className="font-serif text-7xl text-[#d8b878]/40 sm:text-8xl">
               {venture.initial}
             </span>
           </div>
         )}
 
-        {/* Subtle overlay */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11100e]/45 via-transparent to-transparent" />
 
-        {/* Project Number */}
-        <span className="absolute left-6 top-6 text-xs tracking-[0.3em] text-[#f0dfbd]">
+        <span className="absolute left-4 top-4 text-[10px] tracking-[0.3em] text-[#f0dfbd] sm:left-6 sm:top-6 sm:text-xs">
           {venture.number}
         </span>
 
-        {/* Category */}
-        <span className="absolute bottom-6 left-6 text-[10px] uppercase tracking-[0.25em] text-[#e4c991]">
+        <span className="absolute bottom-4 left-4 max-w-[85%] text-[9px] uppercase tracking-[0.2em] text-[#e4c991] sm:bottom-6 sm:left-6 sm:text-[10px] sm:tracking-[0.25em]">
           {venture.category}
         </span>
       </div>
 
-      {/* PROJECT INFORMATION */}
-      <div className="flex flex-1 flex-col justify-between gap-7 p-6 md:flex-row md:items-end md:p-8">
+      <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:gap-7 sm:p-6 md:flex-row md:items-end md:p-8">
 
-        <div className="max-w-lg">
-          <h3 className="font-serif text-3xl text-[#f3eee4] transition-colors duration-300 group-hover:text-[#d8b878] md:text-4xl">
+        <div className="min-w-0 max-w-lg">
+          <h3 className="break-words font-serif text-2xl text-[#f3eee4] transition-colors duration-300 group-hover:text-[#d8b878] sm:text-3xl md:text-4xl">
             {venture.name}
           </h3>
 
-          <p className="mt-3 text-sm leading-7 text-[#aaa49a]">
+          <p className="mt-3 text-[13px] leading-6 text-[#aaa49a] sm:text-sm sm:leading-7">
             {venture.description}
           </p>
         </div>
@@ -139,13 +130,12 @@ function ProjectCard({ venture, index }) {
           href={venture.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-3 text-xs uppercase tracking-[0.2em] text-[#d8b878] transition-all duration-300 hover:gap-5"
+          className="inline-flex w-fit shrink-0 items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-[#d8b878] transition-all duration-300 hover:gap-5 sm:text-xs sm:tracking-[0.2em]"
         >
           Visit website <span aria-hidden="true">↗</span>
         </a>
       </div>
 
-      {/* Bottom Hover Line */}
       <div className="absolute bottom-0 left-0 h-px w-0 bg-[#d8b878] transition-all duration-700 group-hover:w-full" />
     </article>
   )
@@ -155,7 +145,36 @@ function ProjectCard({ venture, index }) {
 
 function HorizontalProjects() {
   const sectionRef = useRef(null)
+  const trackRef = useRef(null)
+
   const reduceMotion = useReducedMotion()
+  const [travel, setTravel] = useState(0)
+
+  useEffect(() => {
+    const updateTravel = () => {
+      if (!trackRef.current) return
+
+      const trackWidth = trackRef.current.scrollWidth
+      const viewportWidth = window.innerWidth
+
+      setTravel(Math.max(0, trackWidth - viewportWidth))
+    }
+
+    updateTravel()
+
+    const observer = new ResizeObserver(updateTravel)
+
+    if (trackRef.current) {
+      observer.observe(trackRef.current)
+    }
+
+    window.addEventListener('resize', updateTravel)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', updateTravel)
+    }
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -171,7 +190,7 @@ function HorizontalProjects() {
   const x = useTransform(
     smoothProgress,
     [0, 1],
-    ['0%', '-82%']
+    [0, -travel]
   )
 
   const progressWidth = useTransform(
@@ -180,41 +199,39 @@ function HorizontalProjects() {
     ['0%', '100%']
   )
 
+  const sectionHeight = `calc(100svh + ${Math.max(travel, 1)}px)`
+
   return (
     <section
       ref={sectionRef}
       className="relative"
-      style={{ height: '400vh' }}
+      style={{ height: sectionHeight }}
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden bg-[#11100e] py-12">
+      <div className="sticky top-0 flex h-[100svh] min-h-[580px] flex-col justify-center overflow-hidden bg-[#11100e] py-8 sm:min-h-[650px] sm:py-12">
 
-        {/* SECTION HEADING */}
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-14">
-          <div className="mb-10 flex items-end justify-between gap-5">
+        {/* CENTERED HEADING */}
 
-            <div>
+        <div className="mx-auto w-full max-w-7xl px-5 text-center sm:px-8 lg:px-14">
+          <div className="mb-7 flex flex-col items-center sm:mb-10">
+
+            <div className="flex justify-center">
               <Eyebrow>SELECTED VENTURES</Eyebrow>
-
-              <h2 className="mt-5 font-serif text-4xl text-[#f3eee4] sm:text-5xl">
-                Ideas, becoming{' '}
-                <span className="italic text-[#d8b878]">real.</span>
-              </h2>
-
-              <p className="mt-4 max-w-md text-sm leading-6 text-[#aaa49a]">
-                Explore the ventures and initiatives through the journey.
-              </p>
             </div>
 
-            <span className="hidden text-xs uppercase tracking-[0.2em] text-[#d8b878]/70 sm:block">
-              Scroll to explore ↓
-            </span>
+            <h2 className="mt-4 w-full text-center font-serif text-3xl leading-tight text-[#f3eee4] sm:mt-5 sm:text-4xl md:text-5xl">
+              Ideas, becoming{' '}
+              <span className="italic text-[#d8b878]">real.</span>
+            </h2>
+
           </div>
         </div>
 
-        {/* HORIZONTAL CARDS */}
+        {/* HORIZONTAL PROJECT CARDS */}
+
         <motion.div
+          ref={trackRef}
           style={reduceMotion ? {} : { x }}
-          className="flex w-max gap-5 pl-5 pr-[18vw] sm:gap-8 sm:pl-8 lg:pl-[max(56px,calc((100vw-1280px)/2))]"
+          className="flex w-max gap-4 pl-5 pr-5 sm:gap-6 sm:pl-8 sm:pr-8 lg:gap-8 lg:pl-[max(56px,calc((100vw-1280px)/2))] lg:pr-14"
         >
           {ventures.map((venture, index) => (
             <ProjectCard
@@ -226,7 +243,8 @@ function HorizontalProjects() {
         </motion.div>
 
         {/* PROGRESS BAR */}
-        <div className="mx-auto mt-9 w-full max-w-7xl px-5 sm:px-8 lg:px-14">
+
+        <div className="mx-auto mt-7 w-full max-w-7xl px-5 sm:mt-9 sm:px-8 lg:px-14">
 
           <div className="h-px w-full overflow-hidden bg-[#d8b878]/15">
             <motion.div
@@ -239,11 +257,12 @@ function HorizontalProjects() {
             />
           </div>
 
-          <div className="mt-3 flex justify-between text-[10px] tracking-[0.2em] text-[#aaa49a]">
+          <div className="mt-3 flex justify-between gap-3 text-[8px] tracking-[0.15em] text-[#aaa49a] sm:text-[10px] sm:tracking-[0.2em]">
             <span>01 — 06</span>
             <span>VENTURE COLLECTION</span>
           </div>
         </div>
+
       </div>
     </section>
   )
@@ -252,43 +271,9 @@ function HorizontalProjects() {
 /* ---------------- MAIN COMPONENT ---------------- */
 
 export default function Ventures() {
-  const ref = useRef(null)
-
-  const inView = useInView(ref, {
-    once: true,
-    amount: 0.15,
-  })
-
   return (
     <section className="bg-[#11100e]">
-
       <HorizontalProjects />
-
-      {/* BOTTOM CTA */}
-      <div
-        ref={ref}
-        className="relative overflow-hidden px-5 py-24 text-center sm:px-8 lg:py-32"
-      >
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease }}
-        >
-          <Eyebrow>MORE TO EXPLORE</Eyebrow>
-
-          <h2 className="mx-auto mt-6 max-w-2xl font-serif text-4xl text-[#f3eee4] sm:text-5xl">
-            Every idea has a{' '}
-            <span className="italic text-[#d8b878]">journey.</span>
-          </h2>
-
-          <Link
-            to="/ventures"
-            className="mt-9 inline-flex items-center gap-4 border-b border-[#d8b878]/40 pb-3 text-xs uppercase tracking-[0.2em] text-[#d8b878] transition-all duration-300 hover:gap-6 hover:border-[#d8b878]"
-          >
-            Explore ventures <span aria-hidden="true">↗</span>
-          </Link>
-        </motion.div>
-      </div>
     </section>
   )
 }

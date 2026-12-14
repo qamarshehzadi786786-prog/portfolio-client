@@ -143,24 +143,24 @@ function ProgressBar() {
 
 function SectionTitle({ number, eyebrow, title, accent, description }) {
   return (
-    <div className="mb-14">
+    <div className="mb-10 sm:mb-12 lg:mb-14">
       <Reveal>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <span className="text-xs tracking-[.2em] text-gold">{number}</span>
-          <span className="h-px w-10 bg-gold/50" />
+          <span className="h-px w-8 sm:w-10 bg-gold/50" />
           <Eyebrow>{eyebrow}</Eyebrow>
         </div>
       </Reveal>
 
       <Reveal delay={100}>
-        <h2 className="mt-6 max-w-4xl font-serif text-[clamp(2.5rem,5.5vw,5rem)] font-light leading-[1.02] tracking-[-.035em]">
+        <h2 className="mt-5 max-w-4xl font-serif text-[clamp(2.35rem,5.5vw,5rem)] font-light leading-[1.02] tracking-[-.035em] sm:mt-6">
           {title} <em className="text-gold">{accent}</em>
         </h2>
       </Reveal>
 
       {description && (
         <Reveal delay={180}>
-          <p className="mt-6 max-w-xl text-sm leading-8 text-ink/55 md:text-base">
+          <p className="mt-5 max-w-xl text-sm leading-7 text-ink/55 sm:mt-6 sm:text-base sm:leading-8">
             {description}
           </p>
         </Reveal>
@@ -171,8 +171,10 @@ function SectionTitle({ number, eyebrow, title, accent, description }) {
 
 function OrbitVisual({ reduce }) {
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-[520px]">
-
+    <div
+      className="relative mx-auto aspect-square w-full max-w-[520px]"
+      style={{ containerType: 'inline-size' }}
+    >
       <div className="absolute inset-[5%] rounded-full border border-gold/[0.12]" />
       <div className="absolute inset-[17%] rounded-full border border-gold/[0.18]" />
       <div className="absolute inset-[29%] rounded-full border border-gold/[0.24]" />
@@ -190,11 +192,11 @@ function OrbitVisual({ reduce }) {
               key={item}
               className="absolute left-1/2 top-1/2"
               style={{
-                transform: `rotate(${angle}deg) translateY(-225px) rotate(-${angle}deg)`,
+                transform: `rotate(${angle}deg) translateY(calc(-50cqw + 40px)) rotate(-${angle}deg)`,
               }}
             >
-              <div className="flex h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-[#171510] px-2 text-center shadow-[0_0_30px_rgba(216,184,120,.08)] md:h-[90px] md:w-[90px]">
-                <span className="text-[9px] leading-4 tracking-[.13em] text-gold md:text-[10px]">
+              <div className="flex h-[66px] w-[66px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-[#171510] px-1.5 text-center shadow-[0_0_30px_rgba(216,184,120,.08)] min-[375px]:h-[76px] min-[375px]:w-[76px] sm:h-[90px] sm:w-[90px]">
+                <span className="text-[8px] leading-3 tracking-[.1em] text-gold min-[375px]:text-[9px] min-[375px]:leading-4 md:text-[10px]">
                   {item}
                 </span>
               </div>
@@ -212,11 +214,11 @@ function OrbitVisual({ reduce }) {
         <div className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-gold/60" />
       </motion.div>
 
-      <div className="absolute left-1/2 top-1/2 flex h-[145px] w-[145px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-gold/50 bg-[#11100e] text-center shadow-[0_0_70px_rgba(216,184,120,.09)] md:h-[170px] md:w-[170px]">
-        <span className="font-serif text-4xl italic text-gold md:text-5xl">
+      <div className="absolute left-1/2 top-1/2 flex h-[120px] w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-gold/50 bg-[#11100e] text-center shadow-[0_0_70px_rgba(216,184,120,.09)] min-[375px]:h-[135px] min-[375px]:w-[135px] sm:h-[170px] sm:w-[170px]">
+        <span className="font-serif text-3xl italic text-gold min-[375px]:text-4xl md:text-5xl">
           AS
         </span>
-        <span className="mt-2 text-[9px] tracking-[.25em] text-ink/60">
+        <span className="mt-2 text-[8px] tracking-[.2em] text-ink/60 sm:text-[9px] sm:tracking-[.25em]">
           MY JOURNEY
         </span>
       </div>
@@ -232,14 +234,13 @@ function PillarExplorer({ reduce }) {
   const current = pillars[active]
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
+    <div className="grid gap-8 sm:gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
+      <div className="grid grid-cols-2 gap-2.5 min-[375px]:gap-3 sm:grid-cols-3 lg:grid-cols-2">
         {pillars.map((item, index) => (
           <button
             key={item.number}
             onClick={() => setActive(index)}
-            className={`group relative min-h-[145px] overflow-hidden border p-5 text-left transition-all duration-500 md:min-h-[175px] md:p-7 ${
+            className={`group relative min-h-[135px] overflow-hidden border p-3.5 text-left transition-all duration-500 min-[375px]:min-h-[145px] min-[375px]:p-4 sm:min-h-[175px] sm:p-6 md:p-7 ${
               active === index
                 ? 'border-gold/60 bg-gold/[0.07]'
                 : 'border-line hover:border-gold/40'
@@ -249,11 +250,11 @@ function PillarExplorer({ reduce }) {
               {item.number}
             </span>
 
-            <span className="absolute right-5 top-4 font-serif text-4xl italic text-gold/[0.13] transition-all duration-500 group-hover:text-gold/30">
+            <span className="absolute right-3 top-3 font-serif text-3xl italic text-gold/[0.13] transition-all duration-500 group-hover:text-gold/30 sm:right-5 sm:top-4 sm:text-4xl">
               {item.symbol}
             </span>
 
-            <h3 className={`mt-7 font-serif text-lg font-light leading-tight md:text-xl ${active === index ? 'text-gold' : 'text-ink/75'}`}>
+            <h3 className={`mt-6 font-serif text-base font-light leading-tight min-[375px]:text-lg sm:mt-7 md:text-xl ${active === index ? 'text-gold' : 'text-ink/75'}`}>
               {item.title}
             </h3>
 
@@ -262,7 +263,7 @@ function PillarExplorer({ reduce }) {
         ))}
       </div>
 
-      <div className="relative flex min-h-[360px] flex-col justify-center border-y border-line py-10 lg:border-y-0 lg:border-l lg:pl-14">
+      <div className="relative flex min-h-[320px] flex-col justify-center border-y border-line py-8 sm:min-h-[360px] sm:py-10 lg:border-y-0 lg:border-l lg:py-0 lg:pl-14">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.number}
@@ -271,32 +272,32 @@ function PillarExplorer({ reduce }) {
             exit={reduce ? undefined : { opacity: 0, y: -15 }}
             transition={{ duration: 0.45, ease }}
           >
-            <span className="font-serif text-7xl font-light text-gold/20">
+            <span className="font-serif text-6xl font-light text-gold/20 sm:text-7xl">
               {current.number}
             </span>
 
-            <h3 className="mt-5 font-serif text-3xl font-light md:text-5xl">
+            <h3 className="mt-4 font-serif text-3xl font-light leading-tight sm:mt-5 sm:text-5xl">
               {current.title}
             </h3>
 
-            <p className="mt-5 max-w-md text-sm leading-8 text-ink/55 md:text-base">
+            <p className="mt-4 max-w-md text-sm leading-7 text-ink/55 sm:mt-5 sm:text-base sm:leading-8">
               {current.description}
             </p>
 
-            <p className="mt-5 max-w-md text-sm leading-8 text-ink/75">
+            <p className="mt-4 max-w-md text-sm leading-7 text-ink/75 sm:mt-5">
               {current.detail}
             </p>
 
             <Link
               to={current.to}
-              className="mt-9 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+              className="mt-7 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6 sm:mt-9"
             >
               Explore more <span>↗</span>
             </Link>
           </motion.div>
         </AnimatePresence>
 
-        <div className="mt-10 flex gap-2">
+        <div className="mt-8 flex gap-2 sm:mt-10">
           {pillars.map((item, index) => (
             <button
               key={item.number}
@@ -319,18 +320,18 @@ function ExperienceTimeline() {
       <div className="space-y-0">
         {experience.map((item, index) => (
           <Reveal key={item} delay={index * 70}>
-            <div className="group relative flex gap-7 border-b border-line py-6 pl-9">
-              <span className="absolute left-0 top-[31px] h-[15px] w-[15px] rounded-full border border-gold/60 bg-bg transition-all duration-300 group-hover:bg-gold group-hover:shadow-[0_0_16px_rgba(216,184,120,.4)]" />
+            <div className="group relative flex min-w-0 items-start gap-3 border-b border-line py-5 pl-8 sm:gap-5 sm:py-6 sm:pl-9">
+              <span className="absolute left-0 top-[27px] h-[15px] w-[15px] shrink-0 rounded-full border border-gold/60 bg-bg transition-all duration-300 group-hover:bg-gold group-hover:shadow-[0_0_16px_rgba(216,184,120,.4)] sm:top-[31px]" />
 
-              <span className="pt-1 text-xs text-gold/60">
+              <span className="shrink-0 pt-1 text-xs text-gold/60">
                 0{index + 1}
               </span>
 
-              <h3 className="font-serif text-xl font-light transition-colors group-hover:text-gold md:text-2xl">
+              <h3 className="min-w-0 flex-1 break-words font-serif text-lg font-light leading-snug transition-colors group-hover:text-gold sm:text-xl md:text-2xl">
                 {item}
               </h3>
 
-              <span className="ml-auto pt-1 text-gold opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
+              <span className="hidden shrink-0 pt-1 text-gold opacity-0 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100 sm:block">
                 ↗
               </span>
             </div>
@@ -345,15 +346,15 @@ function MovingWords({ reduce }) {
   const words = [...interests, ...interests]
 
   return (
-    <div className="overflow-hidden border-y border-line py-7">
+    <div className="overflow-hidden border-y border-line py-5 sm:py-7">
       <motion.div
         className="flex w-max"
         animate={reduce ? undefined : { x: ['0%', '-50%'] }}
         transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}
       >
         {words.map((word, index) => (
-          <div key={`${word}-${index}`} className="flex items-center gap-10 px-7">
-            <span className="whitespace-nowrap font-serif text-2xl font-light italic text-ink/70 md:text-4xl">
+          <div key={`${word}-${index}`} className="flex items-center gap-6 px-5 sm:gap-10 sm:px-7">
+            <span className="whitespace-nowrap font-serif text-xl font-light italic text-ink/70 sm:text-2xl md:text-4xl">
               {word}
             </span>
             <span className="text-sm text-gold">✦</span>
@@ -373,15 +374,14 @@ export default function AboutPage() {
       <ProgressBar />
 
       <main className="overflow-hidden">
-
         {/* HERO */}
         <section
           id="about-intro"
-          className="relative min-h-screen overflow-hidden px-[clamp(22px,6vw,96px)] pb-20 pt-32"
+          className="relative min-h-screen overflow-hidden px-[clamp(22px,6vw,96px)] pb-16 pt-28 sm:pb-20 sm:pt-32"
         >
           <div className="pointer-events-none absolute -right-40 top-10 h-[600px] w-[600px] rounded-full bg-gold/[0.045] blur-[100px]" />
 
-          <div className="relative mx-auto grid min-h-[75vh] max-w-7xl items-center gap-5 lg:grid-cols-[1.05fr_.95fr]">
+          <div className="relative mx-auto grid min-h-[75vh] max-w-7xl items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-5">
             <div className="relative z-10">
               <Reveal>
                 <Eyebrow>THE STORY BEHIND THE NAME</Eyebrow>
@@ -391,7 +391,7 @@ export default function AboutPage() {
                 initial={reduce ? false : { opacity: 0, y: 35 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1, ease }}
-                className="mt-8 font-serif text-[clamp(3.6rem,8vw,7.5rem)] font-light leading-[.91] tracking-[-.05em]"
+                className="mt-6 font-serif text-[clamp(3.3rem,8vw,7.5rem)] font-light leading-[.91] tracking-[-.05em] sm:mt-8"
               >
                 Finance
                 <br />
@@ -401,7 +401,7 @@ export default function AboutPage() {
               </motion.h1>
 
               <Reveal delay={250}>
-                <p className="mt-8 max-w-xl text-base leading-8 text-ink/60 md:text-lg">
+                <p className="mt-6 max-w-xl text-sm leading-7 text-ink/60 sm:mt-8 sm:text-base sm:leading-8 md:text-lg">
                   I am M Asif Sahil, a finance graduate and entrepreneur
                   interested in financial management, business development,
                   innovation and digital transformation.
@@ -409,24 +409,26 @@ export default function AboutPage() {
               </Reveal>
 
               <Reveal delay={350}>
-                <div className="mt-9 flex flex-wrap items-center gap-6">
+                <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-9 sm:gap-6">
                   <Link
                     to="/contact"
-                    className="group inline-flex items-center gap-4 rounded-full bg-gold px-7 py-3.5 text-[.68rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-6"
+                    className="group inline-flex items-center gap-4 rounded-full bg-gold px-6 py-3.5 text-[.65rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-6 sm:px-7 sm:text-[.68rem]"
                   >
                     Get in touch <span>↗</span>
                   </Link>
 
-                  <span className="text-xs tracking-[.15em] text-ink/40">
+                  <span className="text-[10px] leading-5 tracking-[.12em] text-ink/40 sm:text-xs sm:tracking-[.15em]">
                     FINANCE · BUSINESS · INNOVATION
                   </span>
                 </div>
               </Reveal>
             </div>
 
-            <Reveal delay={250}>
-              <OrbitVisual reduce={reduce} />
-            </Reveal>
+            <div className="relative mx-auto w-full max-w-[480px] lg:max-w-none">
+              <Reveal delay={250}>
+                <OrbitVisual reduce={reduce} />
+              </Reveal>
+            </div>
           </div>
 
           <div className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex">
@@ -447,16 +449,16 @@ export default function AboutPage() {
         {/* STORY */}
         <section
           id="about-story"
-          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
-          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
+          <div className="mx-auto grid max-w-7xl gap-9 sm:gap-14 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
             <div>
               <Reveal>
                 <Eyebrow>01 — THE STORY</Eyebrow>
               </Reveal>
 
               <Reveal delay={100}>
-                <h2 className="mt-6 font-serif text-[clamp(2.7rem,5.5vw,5rem)] font-light leading-[1.02]">
+                <h2 className="mt-5 font-serif text-[clamp(2.5rem,5.5vw,5rem)] font-light leading-[1.02] sm:mt-6">
                   Beyond the
                   <br />
                   <em className="text-gold">numbers.</em>
@@ -464,13 +466,13 @@ export default function AboutPage() {
               </Reveal>
 
               <Reveal delay={200}>
-                <p className="mt-7 text-xs uppercase tracking-[.22em] text-ink/40">
+                <p className="mt-6 text-xs uppercase tracking-[.22em] text-ink/40 sm:mt-7">
                   A journey of learning and building
                 </p>
               </Reveal>
             </div>
 
-            <div className="space-y-8 text-base leading-[1.9] text-ink/65 md:text-lg">
+            <div className="space-y-6 text-sm leading-[1.9] text-ink/65 sm:space-y-8 sm:text-base md:text-lg">
               <Reveal>
                 <p>
                   My journey began with numbers. Studying Accounting and
@@ -497,8 +499,8 @@ export default function AboutPage() {
               </Reveal>
 
               <Reveal delay={250}>
-                <div className="border-l border-gold py-2 pl-6">
-                  <p className="font-serif text-2xl italic text-gold md:text-3xl">
+                <div className="border-l border-gold py-2 pl-5 sm:pl-6">
+                  <p className="font-serif text-xl italic text-gold sm:text-2xl md:text-3xl">
                     Think clearly. Build meaningfully.
                   </p>
                 </div>
@@ -510,7 +512,7 @@ export default function AboutPage() {
         {/* INTERACTIVE PILLARS */}
         <section
           id="about-pillars"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle
@@ -528,7 +530,7 @@ export default function AboutPage() {
         {/* EDUCATION */}
         <section
           id="about-education"
-          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle
@@ -539,31 +541,31 @@ export default function AboutPage() {
             />
 
             <Reveal>
-              <div className="relative overflow-hidden border-y border-line py-12 md:py-16">
-                <span className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 font-serif text-[clamp(9rem,25vw,21rem)] leading-none text-gold/[0.06]">
+              <div className="relative overflow-hidden border-y border-line py-9 sm:py-12 md:py-16">
+                <span className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 font-serif text-[clamp(7rem,25vw,21rem)] leading-none text-gold/[0.06]">
                   {education.year}
                 </span>
 
-                <div className="relative grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
-                  <div>
+                <div className="relative grid gap-7 sm:gap-10 md:grid-cols-[1fr_auto] md:items-end">
+                  <div className="min-w-0">
                     <span className="text-[.65rem] uppercase tracking-[.24em] text-gold">
                       Academic qualification
                     </span>
 
-                    <h3 className="mt-6 max-w-3xl font-serif text-3xl font-light leading-tight md:text-5xl">
+                    <h3 className="mt-5 max-w-3xl break-words font-serif text-2xl font-light leading-tight sm:mt-6 sm:text-3xl md:text-5xl">
                       {education.degree}
                     </h3>
 
-                    <p className="mt-5 text-sm leading-7 text-ink/55 md:text-base">
+                    <p className="mt-4 max-w-2xl break-words text-sm leading-7 text-ink/55 sm:mt-5 sm:text-base">
                       {education.university}
                     </p>
                   </div>
 
-                  <div>
+                  <div className="relative">
                     <p className="text-[.65rem] uppercase tracking-[.2em] text-ink/40">
                       Graduation
                     </p>
-                    <p className="mt-2 font-serif text-5xl font-light text-gold md:text-7xl">
+                    <p className="mt-2 font-serif text-5xl font-light text-gold sm:text-6xl md:text-7xl">
                       {education.year}
                     </p>
                   </div>
@@ -576,9 +578,9 @@ export default function AboutPage() {
         {/* EXPERIENCE */}
         <section
           id="about-exposure"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
-          <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
+          <div className="mx-auto grid max-w-7xl gap-10 sm:gap-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
             <div>
               <SectionTitle
                 number="04"
@@ -589,29 +591,29 @@ export default function AboutPage() {
               />
 
               <Reveal delay={150}>
-                <p className="mt-12 text-[.65rem] uppercase tracking-[.23em] text-gold">
+                <p className="mt-8 text-[.65rem] uppercase tracking-[.23em] text-gold sm:mt-12">
                   International exposure
                 </p>
 
-                <p className="mt-5 font-serif text-2xl font-light leading-relaxed">
+                <p className="mt-4 font-serif text-xl font-light leading-relaxed sm:mt-5 sm:text-2xl">
                   Türkiye <span className="text-gold">·</span> UAE
                   <span className="text-gold"> · </span> Saudi Arabia
                 </p>
               </Reveal>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <Reveal>
                 <Eyebrow>ORGANISATIONS & ENVIRONMENTS</Eyebrow>
               </Reveal>
-              <div className="mt-5">
+              <div className="mt-4 sm:mt-5">
                 <ExperienceTimeline />
               </div>
 
               <Reveal delay={200}>
                 <Link
                   to="/journey"
-                  className="mt-9 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+                  className="mt-7 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6 sm:mt-9"
                 >
                   Explore full journey <span>↗</span>
                 </Link>
@@ -623,7 +625,7 @@ export default function AboutPage() {
         {/* VENTURES */}
         <section
           id="about-ventures"
-          className="px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle
@@ -637,17 +639,17 @@ export default function AboutPage() {
             <div className="grid gap-x-14 sm:grid-cols-2">
               {ventures.map((name, index) => (
                 <Reveal key={name} delay={index * 60}>
-                  <div className="group flex items-center justify-between border-t border-line py-7">
-                    <div className="flex items-center gap-5">
-                      <span className="text-xs text-gold/60">
+                  <div className="group flex min-w-0 items-center justify-between gap-3 border-t border-line py-6 sm:py-7">
+                    <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+                      <span className="shrink-0 text-xs text-gold/60">
                         0{index + 1}
                       </span>
-                      <h3 className="font-serif text-xl font-light transition-colors duration-300 group-hover:text-gold md:text-2xl">
+                      <h3 className="break-words font-serif text-lg font-light transition-colors duration-300 group-hover:text-gold sm:text-xl md:text-2xl">
                         {name}
                       </h3>
                     </div>
 
-                    <span className="text-lg text-ink/30 transition-all duration-300 group-hover:translate-x-2 group-hover:text-gold">
+                    <span className="shrink-0 text-lg text-ink/30 transition-all duration-300 group-hover:translate-x-2 group-hover:text-gold">
                       ↗
                     </span>
                   </div>
@@ -663,7 +665,7 @@ export default function AboutPage() {
 
             <Link
               to="/ventures"
-              className="mt-8 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold hover:gap-6"
+              className="mt-7 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold hover:gap-6 sm:mt-8"
             >
               Explore ventures <span>↗</span>
             </Link>
@@ -673,7 +675,7 @@ export default function AboutPage() {
         {/* SKILLS */}
         <section
           id="about-capabilities"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-32 md:py-40"
+          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle
@@ -687,7 +689,7 @@ export default function AboutPage() {
             <div className="grid gap-x-16 md:grid-cols-2">
               {skills.map((skill, index) => (
                 <Reveal key={skill.number} delay={index * 80}>
-                  <div className="group border-t border-line py-9">
+                  <div className="group border-t border-line py-7 sm:py-9">
                     <div className="flex items-center justify-between">
                       <span className="text-xs tracking-widest text-gold">
                         {skill.number}
@@ -695,11 +697,11 @@ export default function AboutPage() {
                       <span className="h-px w-10 bg-gold/40 transition-all duration-500 group-hover:w-20" />
                     </div>
 
-                    <h3 className="mt-6 font-serif text-2xl font-light transition-colors group-hover:text-gold md:text-3xl">
+                    <h3 className="mt-5 break-words font-serif text-xl font-light transition-colors group-hover:text-gold sm:mt-6 sm:text-2xl md:text-3xl">
                       {skill.title}
                     </h3>
 
-                    <p className="mt-4 max-w-md text-sm leading-7 text-ink/55">
+                    <p className="mt-3 max-w-md text-sm leading-7 text-ink/55 sm:mt-4">
                       {skill.description}
                     </p>
                   </div>
@@ -708,17 +710,17 @@ export default function AboutPage() {
             </div>
 
             <Reveal delay={200}>
-              <div className="mt-16 border-l border-gold py-2 pl-7 md:ml-auto md:max-w-2xl">
+              <div className="mt-10 border-l border-gold py-2 pl-5 sm:mt-16 sm:pl-7 md:ml-auto md:max-w-2xl">
                 <span className="text-[.65rem] uppercase tracking-[.22em] text-gold">
                   Research in progress
                 </span>
 
-                <h3 className="mt-5 font-serif text-2xl font-light leading-snug md:text-3xl">
+                <h3 className="mt-4 break-words font-serif text-xl font-light leading-snug sm:mt-5 sm:text-2xl md:text-3xl">
                   Do Digital Payment Trails Reduce Credit Self-Rationing
                   among Pakistani SMEs?
                 </h3>
 
-                <p className="mt-4 text-sm leading-7 text-ink/55">
+                <p className="mt-3 text-sm leading-7 text-ink/55 sm:mt-4">
                   An unpublished research draft exploring the relationship
                   between digital payment records and access to credit for
                   small and medium-sized enterprises in Pakistan.
@@ -729,8 +731,8 @@ export default function AboutPage() {
         </section>
 
         {/* INTERESTS */}
-        <section className="px-[clamp(22px,7vw,110px)] py-32 md:py-40">
-          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2 lg:gap-24">
+        <section className="px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40">
+          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-24">
             <div>
               <SectionTitle
                 number="07"
@@ -739,10 +741,10 @@ export default function AboutPage() {
                 accent="exploring."
               />
 
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2.5 sm:gap-3">
                 {interests.map((item, index) => (
                   <Reveal key={item} delay={index * 60}>
-                    <span className="inline-flex rounded-full border border-line px-5 py-3 text-xs text-ink/65 transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:text-gold">
+                    <span className="inline-flex rounded-full border border-line px-4 py-2.5 text-xs text-ink/65 transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:text-gold sm:px-5 sm:py-3">
                       {item}
                     </span>
                   </Reveal>
@@ -759,7 +761,7 @@ export default function AboutPage() {
               />
 
               <Reveal delay={150}>
-                <p className="text-base leading-8 text-ink/60">
+                <p className="text-sm leading-7 text-ink/60 sm:text-base sm:leading-8">
                   My goal is to keep growing as a finance professional and
                   entrepreneur: pursuing further study and research, building
                   ventures that solve real problems, and collaborating with
@@ -771,7 +773,7 @@ export default function AboutPage() {
               <Reveal delay={250}>
                 <Link
                   to="/achievements"
-                  className="mt-8 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6"
+                  className="mt-7 inline-flex items-center gap-4 text-xs uppercase tracking-[.2em] text-gold transition-all hover:gap-6 sm:mt-8"
                 >
                   Explore achievements <span>↗</span>
                 </Link>
@@ -783,13 +785,13 @@ export default function AboutPage() {
         {/* FINAL CTA */}
         <section
           id="about-cta"
-          className="relative overflow-hidden border-t border-line px-6 py-36 text-center md:py-44"
+          className="relative overflow-hidden border-t border-line px-5 py-24 text-center sm:px-6 sm:py-36 md:py-44"
         >
           <motion.div
             aria-hidden
             animate={reduce ? undefined : { rotate: 360 }}
             transition={{ duration: 80, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/[0.08]"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold/[0.08] sm:h-[460px] sm:w-[460px]"
           />
 
           <div className="relative mx-auto max-w-4xl">
@@ -798,7 +800,7 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal delay={100}>
-              <h2 className="mt-8 font-serif text-[clamp(2.8rem,7vw,6.5rem)] font-light leading-[1] tracking-[-.04em]">
+              <h2 className="mt-6 font-serif text-[clamp(2.5rem,7vw,6.5rem)] font-light leading-[1] tracking-[-.04em] sm:mt-8">
                 Let's make
                 <br />
                 <em className="text-gold">ideas happen.</em>
@@ -806,7 +808,7 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal delay={200}>
-              <p className="mx-auto mt-7 max-w-lg text-sm leading-7 text-ink/55">
+              <p className="mx-auto mt-6 max-w-lg text-sm leading-7 text-ink/55 sm:mt-7">
                 Open to meaningful conversations, fresh perspectives and
                 opportunities to build something worthwhile.
               </p>
@@ -815,7 +817,7 @@ export default function AboutPage() {
             <Reveal delay={300}>
               <Link
                 to="/contact"
-                className="mt-10 inline-flex items-center gap-5 rounded-full bg-gold px-9 py-4 text-[.68rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-7"
+                className="mt-8 inline-flex items-center gap-4 rounded-full bg-gold px-7 py-3.5 text-[.65rem] uppercase tracking-[.2em] text-bg transition-all duration-300 hover:gap-7 sm:mt-10 sm:gap-5 sm:px-9 sm:py-4 sm:text-[.68rem]"
               >
                 Start a conversation <span>↗</span>
               </Link>
