@@ -795,7 +795,7 @@ export default function ServicesPage() {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -30 }}
         transition={{ duration: 0.7, ease }}
-        className="w-full max-w-full overflow-x-clip bg-[#090908] text-[#F1EDE4]"
+      className="services-page w-full max-w-full overflow-x-clip"
       >
 
         {/* HERO */}

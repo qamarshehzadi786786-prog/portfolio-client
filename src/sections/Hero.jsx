@@ -87,7 +87,7 @@ function SquarePortrait() {
         {/* Glow */}
         <motion.div
           aria-hidden="true"
-          className="absolute -inset-[10%] rounded-full bg-gold/[0.15] blur-[80px]"
+          className="absolute -inset-[10%] rounded-full bg-gold/[0.13] blur-[80px]"
           animate={
             reduce
               ? {}
@@ -135,7 +135,7 @@ function SquarePortrait() {
 
         {/* Photo */}
         <motion.div
-          className="relative h-full w-full overflow-hidden rounded-2xl border border-gold/30 bg-bg"
+          className="relative h-full w-full overflow-hidden rounded-2xl border border-gold/40 bg-bg"
           initial={reduce ? false : { clipPath: 'inset(0 100% 0 0)' }}
           animate={{ clipPath: 'inset(0 0% 0 0)' }}
           transition={{ duration: 1.3, delay: 0.4, ease }}
@@ -155,16 +155,23 @@ function SquarePortrait() {
               className="flex h-full w-full items-center justify-center"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 35%, rgba(201,164,92,.28), transparent 60%), #0b0b0b',
+                  'radial-gradient(circle at 50% 35%, rgb(var(--gold) / 0.24), transparent 60%), rgb(var(--surface))',
               }}
             >
               <span className="font-serif text-8xl text-gold/50">AS</span>
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-bg/80 to-transparent" />
+          {/* Soft theme-aware bottom gradient */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-1/3"
+            style={{
+              background:
+                'linear-gradient(to top, rgb(var(--bg) / 0.28), transparent)',
+            }}
+          />
 
-          <div className="absolute inset-0 bg-gold/[0.04] mix-blend-soft-light" />
+          <div className="absolute inset-0 bg-gold/[0.035] mix-blend-soft-light" />
 
           {/* Scanning Line */}
           {!reduce && (
@@ -247,7 +254,7 @@ function LetterChar({ ch, i, delay, progress }) {
           ? {}
           : {
               y: -12,
-              color: '#C9A45C',
+              color: 'rgb(var(--gold))',
               transition: { duration: 0.25, delay: 0 },
             }
       }
@@ -422,7 +429,7 @@ export default function Hero() {
         <motion.div
           className="flex w-max whitespace-nowrap font-serif text-[18vw] leading-none text-transparent"
           style={{
-            WebkitTextStroke: '1px rgba(201,164,92,.09)',
+            WebkitTextStroke: '1px rgb(var(--gold) / 0.16)',
           }}
           animate={reduce ? {} : { x: ['-50%', '0%'] }}
           transition={{
@@ -456,7 +463,7 @@ export default function Hero() {
 
             <motion.span
               style={reduce ? {} : { x: lineLeft }}
-              className="mt-2 block text-[clamp(3rem,min(9.5vw,14vh),8.5rem)]"
+              className="mt-2 block text-[clamp(3rem,min(9.5vw,14vh),8.5rem)] text-ink"
             >
               <Letters
                 text="M Asif"
@@ -466,8 +473,15 @@ export default function Hero() {
             </motion.span>
 
             <motion.span
-              style={reduce ? {} : { x: lineRight }}
-              className="block text-[clamp(3rem,min(9.5vw,14vh),8.5rem)] text-gold [text-shadow:0_0_40px_rgba(201,164,92,0.25)]"
+              style={
+                reduce
+                  ? { textShadow: '0 0 28px rgb(var(--gold) / 0.16)' }
+                  : {
+                      x: lineRight,
+                      textShadow: '0 0 28px rgb(var(--gold) / 0.16)',
+                    }
+              }
+              className="block text-[clamp(3rem,min(9.5vw,14vh),8.5rem)] text-gold"
             >
               <Letters
                 text="Sahil."
@@ -497,7 +511,7 @@ export default function Hero() {
           >
             <Link
               to={ABOUT_LINK}
-              className="group relative inline-flex items-center gap-3 overflow-hidden bg-gold px-5 py-3.5 text-[10px] font-medium uppercase tracking-[0.16em] text-bg transition-shadow duration-500 hover:shadow-[0_0_40px_rgba(201,164,92,0.45)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold sm:gap-4 sm:px-7 sm:text-[11px] sm:tracking-[0.2em]"
+              className="group relative inline-flex items-center gap-3 overflow-hidden bg-gold px-5 py-3.5 text-[10px] font-medium uppercase tracking-[0.16em] text-bg transition-shadow duration-500 hover:shadow-[0_0_40px_rgba(201,164,92,0.35)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold sm:gap-4 sm:px-7 sm:text-[11px] sm:tracking-[0.2em]"
             >
               <span className="absolute inset-0 -translate-x-full bg-white/25 transition-transform duration-500 ease-out group-hover:translate-x-0" />
 
@@ -510,7 +524,7 @@ export default function Hero() {
 
             <Link
               to="/ventures"
-              className="group inline-flex items-center gap-3 border border-gold/50 px-5 py-3.5 text-[10px] uppercase tracking-[0.16em] text-gold transition-colors duration-500 hover:border-gold hover:bg-gold/10 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold sm:gap-4 sm:px-7 sm:text-[11px] sm:tracking-[0.2em]"
+              className="group inline-flex items-center gap-3 border border-gold/60 px-5 py-3.5 text-[10px] uppercase tracking-[0.16em] text-gold transition-colors duration-500 hover:border-gold hover:bg-gold/10 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-gold sm:gap-4 sm:px-7 sm:text-[11px] sm:tracking-[0.2em]"
             >
               View ventures
 

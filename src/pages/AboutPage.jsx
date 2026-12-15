@@ -195,7 +195,7 @@ function OrbitVisual({ reduce }) {
                 transform: `rotate(${angle}deg) translateY(calc(-50cqw + 40px)) rotate(-${angle}deg)`,
               }}
             >
-              <div className="flex h-[66px] w-[66px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-[#171510] px-1.5 text-center shadow-[0_0_30px_rgba(216,184,120,.08)] min-[375px]:h-[76px] min-[375px]:w-[76px] sm:h-[90px] sm:w-[90px]">
+              <div className="flex h-[66px] w-[66px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-surface px-1.5 text-center shadow-[0_0_30px_rgba(216,184,120,.08)] min-[375px]:h-[76px] min-[375px]:w-[76px] sm:h-[90px] sm:w-[90px]">
                 <span className="text-[8px] leading-3 tracking-[.1em] text-gold min-[375px]:text-[9px] min-[375px]:leading-4 md:text-[10px]">
                   {item}
                 </span>
@@ -214,7 +214,7 @@ function OrbitVisual({ reduce }) {
         <div className="absolute bottom-0 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-gold/60" />
       </motion.div>
 
-      <div className="absolute left-1/2 top-1/2 flex h-[120px] w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-gold/50 bg-[#11100e] text-center shadow-[0_0_70px_rgba(216,184,120,.09)] min-[375px]:h-[135px] min-[375px]:w-[135px] sm:h-[170px] sm:w-[170px]">
+      <div className="absolute left-1/2 top-1/2 flex h-[120px] w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-gold/50 bg-surface text-center shadow-[0_0_70px_rgba(216,184,120,.09)] min-[375px]:h-[135px] min-[375px]:w-[135px] sm:h-[170px] sm:w-[170px]">
         <span className="font-serif text-3xl italic text-gold min-[375px]:text-4xl md:text-5xl">
           AS
         </span>
@@ -512,7 +512,7 @@ export default function AboutPage() {
         {/* INTERACTIVE PILLARS */}
         <section
           id="about-pillars"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
+          className="bg-surface-soft px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle
@@ -578,7 +578,7 @@ export default function AboutPage() {
         {/* EXPERIENCE */}
         <section
           id="about-exposure"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
+          className="bg-surface-soft px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto grid max-w-7xl gap-10 sm:gap-16 lg:grid-cols-[.8fr_1.2fr] lg:gap-24">
             <div>
@@ -675,7 +675,7 @@ export default function AboutPage() {
         {/* SKILLS */}
         <section
           id="about-capabilities"
-          className="bg-[#171510] px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
+          className="bg-surface-soft px-[clamp(22px,7vw,110px)] py-20 sm:py-24 lg:py-40"
         >
           <div className="mx-auto max-w-7xl">
             <SectionTitle

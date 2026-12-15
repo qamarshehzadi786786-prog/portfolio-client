@@ -1,33 +1,243 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ================================
+   DARK MODE — DEFAULT
+================================ */
+
 :root {
+  color-scheme: dark;
+
   --bg: 7 7 10;
   --ink: 236 230 216;
   --mute: 139 134 120;
   --gold: 200 164 90;
-}
-:root[data-theme='light'] {
-  --bg: 246 243 236;
-  --ink: 15 22 38;
-  --mute: 92 100 117;
-  --gold: 154 116 37;
+
+  --surface: 17 17 19;
+  --surface-soft: 23 22 20;
+  --border: 200 164 90;
+  --border-opacity: 0.16;
 }
 
-html { background: rgb(var(--bg)); scroll-behavior: smooth; }
-body {
+/* ================================
+   LIGHT MODE
+================================ */
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: 247 245 239;
+  --ink:  thirty 30 29;
+  --mute: 105 101 93;
+  --gold: 154 116 37;
+
+  --surface: 255 254 250;
+  --surface-soft: 239 235 225;
+  --border: 154 116 37;
+  --border-opacity: 0.20;
+}
+
+/* ================================
+   GLOBAL STYLES
+================================ */
+
+html {
   background: rgb(var(--bg));
+  scroll-behavior: smooth;
+  color-scheme: inherit;
+}
+
+body {
+  background-color: rgb(var(--bg));
   color: rgb(var(--ink));
   font: 300 16px/1.7 'Inter', system-ui, sans-serif;
   overflow-x: hidden;
-  transition: background-color .5s, color .5s;
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
 }
-::selection { background: rgb(var(--gold)); color: rgb(var(--bg)); }
 
-/* Light mode mein background ke dots gehre ho jayen */
-:root[data-theme='light'] canvas { filter: brightness(.62) contrast(1.15); }
+* {
+  box-sizing: border-box;
+}
 
+::selection {
+  background: rgb(var(--gold));
+  color: rgb(var(--bg));
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Light mode canvas visibility */
+:root[data-theme='light'] canvas {
+  filter: brightness(0.72) contrast(1.08);
+}
+
+/* Smooth theme transition */
+:root,
+body,
+#root {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease;
+}
+
+/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* SERVICES PAGE THEME */
+
+.services-page {
+  background: rgb(var(--bg)) !important;
+  color: rgb(var(--ink)) !important;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+:root[data-theme="light"] .services-page {
+  background: #f7f5ef !important;
+  color: #1e1e1d !important;
+}
+
+:root[data-theme="light"] .services-page section {
+  background-color: transparent;
+  color: #1e1e1d;
+}
+
+/* Section backgrounds */
+:root[data-theme="light"] .services-page section[class*="bg-[#"] {
+  background-color: #f7f5ef !important;
+}
+
+/* Cards and visual panels */
+:root[data-theme="light"] .services-page [class*="bg-[#14120F"],
+:root[data-theme="light"] .services-page [class*="bg-[#12100D"],
+:root[data-theme="light"] .services-page [class*="bg-[#100F0C"] {
+  background-color: #fffefa !important;
+}
+
+/* Text */
+:root[data-theme="light"] .services-page [class*="text-white"] {
+  color: #625f57 !important;
+}
+
+:root[data-theme="light"] .services-page h1,
+:root[data-theme="light"] .services-page h2,
+:root[data-theme="light"] .services-page h3 {
+  color: #1e1e1d;
+}
+
+/* Gold accents */
+:root[data-theme="light"] .services-page [class*="text-[#C8A96A]"] {
+  color: #9a7425 !important;
+}
+
+:root[data-theme="light"] .services-page [class*="border-white"] {
+  border-color: rgba(30, 30, 29, 0.14) !important;
+}
+
+:root[data-theme="light"] .services-page [class*="border-[#C8A96A]"] {
+  border-color: rgba(154, 116, 37, 0.3) !important;
+}
+
+/* Service tags */
+:root[data-theme="light"] .services-page [class*="bg-white/"] {
+  background-color: #efebe1 !important;
+}
+
+/* 3D visual panels */
+:root[data-theme="light"] .services-page [class*="bg-[#14120F"] {
+  background-color: #eeeadf !important;
+}
+
+/* CTA */
+:root[data-theme="light"] .services-page a.bg-\[\#C8A96A\] {
+  background-color: #9a7425 !important;
+  color: #ffffff !important;
+}
+
+/* Gold heading gradient */
+:root[data-theme="light"] .services-page .bg-clip-text {
+  background-image: linear-gradient(
+    90deg,
+    #9a7425,
+    #c8a45a,
+    #9a7425
+  ) !important;
+}
+
+
+/* ACHIEVEMENT DETAIL POPUP — LIGHT MODE */
+
+:root[data-theme='light'] .achievement-detail {
+  background: #fffefa !important;
+  color: #1e1e1d !important;
+  border-color: rgba(154, 116, 37, 0.35) !important;
+}
+
+:root[data-theme='light'] .achievement-detail h2 {
+  color: #ffffff;
+}
+
+:root[data-theme='light'] .achievement-detail h3,
+:root[data-theme='light'] .achievement-detail .text-ink {
+  color: #1e1e1d !important;
+}
+
+:root[data-theme='light'] .achievement-detail .text-mute {
+  color: #69645b !important;
+}
+
+:root[data-theme='light'] .achievement-detail .border-line {
+  border-color: rgba(30, 30, 29, 0.13) !important;
+}
+
+/* ACHIEVEMENT DETAIL — LIGHT MODE FIX */
+
+:root[data-theme='light'] .achievement-detail {
+  background-color: #fffefa !important;
+  color: #1e1e1d !important;
+  border-color: rgba(154, 116, 37, 0.35) !important;
+}
+
+/* Detail content area */
+:root[data-theme='light'] .achievement-detail > div:last-child {
+  background-color: #fffefa !important;
+  color: #1e1e1d !important;
+}
+
+/* Headings and normal text */
+:root[data-theme='light'] .achievement-detail h3,
+:root[data-theme='light'] .achievement-detail p,
+:root[data-theme='light'] .achievement-detail .text-ink {
+  color: #1e1e1d !important;
+}
+
+/* Muted text */
+:root[data-theme='light'] .achievement-detail .text-mute {
+  color: #69645b !important;
+}
+
+/* Dividers */
+:root[data-theme='light'] .achievement-detail .border-line {
+  border-color: rgba(30, 30, 29, 0.13) !important;
 }

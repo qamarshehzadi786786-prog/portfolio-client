@@ -53,8 +53,6 @@ const chapters = [
   },
 ]
 
-/* -------------------- REVEAL -------------------- */
-
 function Reveal({ children, className = '', delay = 0 }) {
   const reduceMotion = useReducedMotion()
 
@@ -75,8 +73,6 @@ function Reveal({ children, className = '', delay = 0 }) {
   )
 }
 
-/* -------------------- HERO LEDGER -------------------- */
-
 function LedgerVisual() {
   const rows = [
     ['Assets', '01'],
@@ -91,21 +87,21 @@ function LedgerVisual() {
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease }}
-        className="border border-[#c8a45a]/20 bg-[#11120f] p-6 sm:p-8"
+        className="border border-gold/20 bg-surface p-6 sm:p-8"
       >
-        <div className="flex items-start justify-between border-b border-white/10 pb-6">
+        <div className="flex items-start justify-between border-b border-line pb-6">
           <div>
-            <p className="text-[9px] tracking-[0.25em] text-[#c8a45a]">
+            <p className="text-[9px] tracking-[0.25em] text-gold">
               FINANCIAL RECORDS
             </p>
-            <h3 className="mt-3 font-serif text-3xl text-[#eee8dc]">
+            <h3 className="mt-3 font-serif text-3xl">
               General Journal
             </h3>
           </div>
-          <span className="font-serif text-3xl text-[#c8a45a]">S.</span>
+          <span className="font-serif text-3xl text-gold">S.</span>
         </div>
 
-        <div className="mt-6 grid grid-cols-[1fr_55px] border-b border-[#c8a45a]/30 pb-3 text-[9px] tracking-[0.2em] text-[#c8a45a]">
+        <div className="mt-6 grid grid-cols-[1fr_55px] border-b border-gold/30 pb-3 text-[9px] tracking-[0.2em] text-gold">
           <span>ACCOUNT</span>
           <span className="text-right">ENTRY</span>
         </div>
@@ -116,14 +112,14 @@ function LedgerVisual() {
             initial={{ opacity: 0, x: 12 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5 + index * 0.15, duration: 0.5 }}
-            className="grid grid-cols-[1fr_55px] items-center border-b border-white/[0.06] py-5 text-xs"
+            className="grid grid-cols-[1fr_55px] items-center border-b border-line py-5 text-xs"
           >
-            <span className="text-[#d6d0c5]">{name}</span>
-            <span className="text-right text-[#c8a45a]">{number}</span>
+            <span className="text-ink/80">{name}</span>
+            <span className="text-right text-gold">{number}</span>
           </motion.div>
         ))}
 
-        <div className="mt-6 flex justify-between text-[9px] tracking-[0.18em] text-[#8f897d]">
+        <div className="mt-6 flex justify-between text-[9px] tracking-[0.18em] text-ink/45">
           <span>LEARNING</span>
           <span>BUILDING</span>
           <span>GROWING</span>
@@ -133,15 +129,13 @@ function LedgerVisual() {
       <motion.div
         animate={{ y: [0, -8, 0] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -bottom-5 -left-5 flex h-12 w-12 items-center justify-center rounded-full border border-[#c8a45a]/40 bg-[#171711] font-serif text-xl text-[#c8a45a]"
+        className="absolute -bottom-5 -left-5 flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-surface-soft font-serif text-xl text-gold"
       >
         ₹
       </motion.div>
     </div>
   )
 }
-
-/* -------------------- EDUCATION -------------------- */
 
 function EducationVisual() {
   const sides = [
@@ -157,11 +151,11 @@ function EducationVisual() {
 
   return (
     <div className="flex min-h-[290px] flex-col justify-center p-7 sm:p-10">
-      <p className="text-[9px] tracking-[0.25em] text-[#c8a45a]">
+      <p className="text-[9px] tracking-[0.25em] text-gold">
         ACCOUNTING PRINCIPLE
       </p>
 
-      <h3 className="mt-4 font-serif text-3xl text-[#eee8dc]">
+      <h3 className="mt-4 font-serif text-3xl">
         The T-Account
       </h3>
 
@@ -169,13 +163,13 @@ function EducationVisual() {
         {sides.map((side, index) => (
           <div
             key={side.title}
-            className={`border-t border-[#c8a45a]/60 pt-5 ${
+            className={`border-t border-gold/60 pt-5 ${
               index === 0
-                ? 'border-r border-[#c8a45a]/40 pr-5'
+                ? 'border-r border-gold/40 pr-5'
                 : 'pl-5'
             }`}
           >
-            <p className="text-xs tracking-[0.2em] text-[#c8a45a]">
+            <p className="text-xs tracking-[0.2em] text-gold">
               {side.title}
             </p>
 
@@ -186,7 +180,7 @@ function EducationVisual() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: itemIndex * 0.12 }}
-                className="mt-5 text-sm text-[#c7c0b4]"
+                className="mt-5 text-sm text-ink/75"
               >
                 {item}
               </motion.p>
@@ -195,14 +189,12 @@ function EducationVisual() {
         ))}
       </div>
 
-      <p className="mt-8 text-[10px] tracking-wider text-[#8f897d]">
+      <p className="mt-8 text-[10px] tracking-wider text-ink/45">
         UNDERSTANDING THE LANGUAGE OF BUSINESS
       </p>
     </div>
   )
 }
-
-/* -------------------- EXPERIENCE -------------------- */
 
 function ExperienceVisual() {
   const areas = [
@@ -214,11 +206,11 @@ function ExperienceVisual() {
 
   return (
     <div className="flex min-h-[290px] flex-col justify-center p-7 sm:p-10">
-      <p className="text-[9px] tracking-[0.25em] text-[#c8a45a]">
+      <p className="text-[9px] tracking-[0.25em] text-gold">
         PROFESSIONAL DEVELOPMENT
       </p>
 
-      <h3 className="mt-4 font-serif text-3xl text-[#eee8dc]">
+      <h3 className="mt-4 font-serif text-3xl">
         Learning in Practice
       </h3>
 
@@ -226,13 +218,13 @@ function ExperienceVisual() {
         {areas.map((area, index) => (
           <div key={area}>
             <div className="flex items-center gap-4">
-              <span className="text-[10px] text-[#c8a45a]">
+              <span className="text-[10px] text-gold">
                 0{index + 1}
               </span>
-              <span className="text-sm text-[#c7c0b4]">{area}</span>
+              <span className="text-sm text-ink/75">{area}</span>
             </div>
 
-            <div className="ml-8 mt-3 h-px bg-white/10">
+            <div className="ml-8 mt-3 h-px bg-line">
               <motion.div
                 initial={{ width: 0 }}
                 whileInView={{ width: '100%' }}
@@ -242,7 +234,7 @@ function ExperienceVisual() {
                   delay: index * 0.12,
                   ease,
                 }}
-                className="h-px bg-[#c8a45a]/70"
+                className="h-px bg-gold/70"
               />
             </div>
           </div>
@@ -251,8 +243,6 @@ function ExperienceVisual() {
     </div>
   )
 }
-
-/* -------------------- VENTURES -------------------- */
 
 function VenturesVisual() {
   const items = [
@@ -264,11 +254,11 @@ function VenturesVisual() {
 
   return (
     <div className="flex min-h-[290px] flex-col justify-center p-7 sm:p-10">
-      <p className="text-[9px] tracking-[0.25em] text-[#c8a45a]">
+      <p className="text-[9px] tracking-[0.25em] text-gold">
         ENTREPRENEURIAL THINKING
       </p>
 
-      <h3 className="mt-4 font-serif text-3xl text-[#eee8dc]">
+      <h3 className="mt-4 font-serif text-3xl">
         From Ideas to Action
       </h3>
 
@@ -282,26 +272,24 @@ function VenturesVisual() {
             transition={{ delay: index * 0.12, duration: 0.6 }}
             className="flex items-center gap-4"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#c8a45a]/40 font-serif text-lg text-[#c8a45a]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center border border-gold/40 font-serif text-lg text-gold">
               {item.symbol}
             </span>
-            <span className="text-[10px] tracking-[0.12em] text-[#d6d0c5]">
+            <span className="text-[10px] tracking-[0.12em] text-ink/80">
               {item.title}
             </span>
           </motion.div>
         ))}
       </div>
 
-      <div className="mt-10 h-px w-full bg-gradient-to-r from-[#c8a45a]/70 to-transparent" />
+      <div className="mt-10 h-px w-full bg-gradient-to-r from-gold/70 to-transparent" />
 
-      <p className="mt-4 text-[10px] text-[#8f897d]">
+      <p className="mt-4 text-[10px] text-ink/45">
         THINK · EXPLORE · CREATE
       </p>
     </div>
   )
 }
-
-/* -------------------- INTERNATIONAL -------------------- */
 
 function InternationalVisual() {
   const countries = [
@@ -312,11 +300,11 @@ function InternationalVisual() {
 
   return (
     <div className="flex min-h-[310px] flex-col justify-center p-7 sm:p-10">
-      <p className="text-[9px] tracking-[0.25em] text-[#c8a45a]">
+      <p className="text-[9px] tracking-[0.25em] text-gold">
         INTERNATIONAL EXPOSURE
       </p>
 
-      <h3 className="mt-4 font-serif text-3xl text-[#eee8dc]">
+      <h3 className="mt-4 font-serif text-3xl">
         Beyond Borders
       </h3>
 
@@ -334,30 +322,28 @@ function InternationalVisual() {
                 ease: 'linear',
               }}
               style={{ transformStyle: 'preserve-3d' }}
-              className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#c8a45a]/70 bg-gradient-to-br from-[#c8a45a]/20 to-[#171711] shadow-[0_0_25px_rgba(200,164,90,0.12)] sm:h-20 sm:w-20"
+              className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-gold/70 bg-surface-soft shadow-[0_0_25px_rgba(200,164,90,0.12)] sm:h-20 sm:w-20"
             >
-              <span className="font-serif text-2xl text-[#c8a45a] sm:text-3xl">
+              <span className="font-serif text-2xl text-gold sm:text-3xl">
                 {country.symbol}
               </span>
             </motion.div>
 
-            <span className="mt-5 text-center text-[8px] tracking-[0.12em] text-[#c7c0b4] sm:text-[9px]">
+            <span className="mt-5 text-center text-[8px] tracking-[0.12em] text-ink/75 sm:text-[9px]">
               {country.name}
             </span>
           </div>
         ))}
       </div>
 
-      <div className="mt-10 border-t border-white/10 pt-5 text-center">
-        <p className="text-xs text-[#aaa397]">
+      <div className="mt-10 border-t border-line pt-5 text-center">
+        <p className="text-xs text-ink/65">
           Different places. Wider perspectives.
         </p>
       </div>
     </div>
   )
 }
-
-/* -------------------- VISUAL SELECTOR -------------------- */
 
 function ChapterVisual({ type }) {
   const visuals = {
@@ -368,46 +354,44 @@ function ChapterVisual({ type }) {
   }
 
   return (
-    <div className="relative border-y border-[#c8a45a]/20 bg-[#11120f]">
-      <div className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-[#c8a45a]/40 to-transparent" />
+    <div className="relative border-y border-gold/20 bg-surface">
+      <div className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-gold/40 to-transparent" />
       {visuals[type]}
     </div>
   )
 }
 
-/* -------------------- CHAPTER -------------------- */
-
 function Chapter({ chapter, index }) {
   const reverse = index % 2 !== 0
 
   return (
-    <section className="grid items-center gap-12 border-b border-white/[0.07] py-20 lg:grid-cols-2 lg:gap-20 lg:py-24">
+    <section className="grid items-center gap-12 border-b border-line py-20 lg:grid-cols-2 lg:gap-20 lg:py-24">
       <Reveal
         delay={0.1}
         className={reverse ? 'lg:order-2' : ''}
       >
         <div className="mb-7 flex items-center gap-4">
-          <span className="font-serif text-5xl text-[#c8a45a]">
+          <span className="font-serif text-5xl text-gold">
             {chapter.number}
           </span>
 
-          <span className="h-px w-12 bg-[#c8a45a]/50" />
+          <span className="h-px w-12 bg-gold/50" />
 
-          <span className="text-[9px] tracking-[0.22em] text-[#8f897d]">
+          <span className="text-[9px] tracking-[0.22em] text-ink/45">
             {chapter.subtitle.toUpperCase()}
           </span>
         </div>
 
-        <h2 className="max-w-xl font-serif text-4xl leading-tight text-[#eee8dc] sm:text-5xl">
+        <h2 className="max-w-xl font-serif text-4xl leading-tight sm:text-5xl">
           {chapter.title}
         </h2>
 
-        <p className="mt-7 max-w-lg text-sm leading-8 text-[#aaa397]">
+        <p className="mt-7 max-w-lg text-sm leading-8 text-ink/65">
           {chapter.description}
         </p>
 
-        <p className="mt-6 text-xs leading-6 text-[#d6d0c5]">
-          <span className="mr-2 text-[#c8a45a]">↗</span>
+        <p className="mt-6 text-xs leading-6 text-ink/80">
+          <span className="mr-2 text-gold">↗</span>
           {chapter.location}
         </p>
 
@@ -415,7 +399,7 @@ function Chapter({ chapter, index }) {
           {chapter.tags.map((tag) => (
             <span
               key={tag}
-              className="text-[10px] tracking-wider text-[#c8a45a]"
+              className="text-[10px] tracking-wider text-gold"
             >
               {tag}
             </span>
@@ -424,7 +408,7 @@ function Chapter({ chapter, index }) {
 
         <Link
           to={chapter.href}
-          className="group mt-9 inline-flex items-center gap-4 text-[10px] tracking-[0.2em] text-[#eee8dc] transition-colors hover:text-[#c8a45a]"
+          className="group mt-9 inline-flex items-center gap-4 text-[10px] tracking-[0.2em] text-ink transition-colors hover:text-gold"
         >
           EXPLORE MORE
           <span className="transition-transform group-hover:translate-x-2">
@@ -439,15 +423,13 @@ function Chapter({ chapter, index }) {
       >
         <ChapterVisual type={chapter.visual} />
 
-        <p className="mt-4 text-right text-[8px] tracking-[0.2em] text-[#77736a]">
+        <p className="mt-4 text-right text-[8px] tracking-[0.2em] text-ink/40">
           CHAPTER {chapter.number}
         </p>
       </Reveal>
     </section>
   )
 }
-
-/* -------------------- TICKER -------------------- */
 
 function Ticker() {
   const items = [
@@ -459,7 +441,7 @@ function Ticker() {
   ]
 
   return (
-    <div className="overflow-hidden border-y border-[#c8a45a]/15 py-5">
+    <div className="overflow-hidden border-y border-gold/15 py-5">
       <motion.div
         animate={{ x: ['0%', '-50%'] }}
         transition={{
@@ -472,10 +454,10 @@ function Ticker() {
         {[...items, ...items].map((item, index) => (
           <span
             key={`${item}-${index}`}
-            className="flex items-center gap-10 px-8 text-[9px] tracking-[0.25em] text-[#c8a45a]/80"
+            className="flex items-center gap-10 px-8 text-[9px] tracking-[0.25em] text-gold/80"
           >
             {item}
-            <span className="text-[#8f897d]">✦</span>
+            <span className="text-ink/45">✦</span>
           </span>
         ))}
       </motion.div>
@@ -483,13 +465,11 @@ function Ticker() {
   )
 }
 
-/* -------------------- MAIN PAGE -------------------- */
-
 export default function JourneyPage() {
   const reduceMotion = useReducedMotion()
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0c0d0b] text-[#eee8dc]">
+    <main className="min-h-screen overflow-hidden bg-bg text-ink">
 
       {/* HERO */}
 
@@ -508,18 +488,18 @@ export default function JourneyPage() {
             >
               Built on
               <br />
-              <span className="italic text-[#c8a45a]">knowledge.</span>
+              <span className="italic text-gold">knowledge.</span>
               <br />
               Driven by
               <br />
-              <span className="italic text-[#c8a45a]">possibility.</span>
+              <span className="italic text-gold">possibility.</span>
             </motion.h1>
 
             <motion.p
               initial={reduceMotion ? false : { opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.25 }}
-              className="mt-8 max-w-lg text-sm leading-8 text-[#aaa397]"
+              className="mt-8 max-w-lg text-sm leading-8 text-ink/65"
             >
               Every chapter brings a new perspective — from academic
               foundations and professional exposure to entrepreneurship and
@@ -531,7 +511,7 @@ export default function JourneyPage() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
               href="#journey-chapters"
-              className="mt-10 inline-flex items-center gap-4 text-[10px] tracking-[0.2em] text-[#c8a45a] transition-colors hover:text-[#eee8dc]"
+              className="mt-10 inline-flex items-center gap-4 text-[10px] tracking-[0.2em] text-gold transition-colors hover:text-ink"
             >
               EXPLORE THE JOURNEY <span>↓</span>
             </motion.a>
@@ -554,12 +534,12 @@ export default function JourneyPage() {
           <h2 className="mt-7 font-serif text-4xl leading-tight sm:text-6xl">
             Every experience
             <br />
-            <span className="italic text-[#c8a45a]">
+            <span className="italic text-gold">
               adds a new perspective.
             </span>
           </h2>
 
-          <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-[#aaa397]">
+          <p className="mx-auto mt-7 max-w-xl text-sm leading-8 text-ink/65">
             A journey shaped by learning, practical exposure, entrepreneurial
             thinking and opportunities to explore the world.
           </p>
@@ -589,17 +569,17 @@ export default function JourneyPage() {
           <h2 className="mt-7 font-serif text-5xl leading-tight sm:text-7xl">
             The next chapter
             <br />
-            <span className="italic text-[#c8a45a]">is being written.</span>
+            <span className="italic text-gold">is being written.</span>
           </h2>
 
-          <p className="mx-auto mt-7 max-w-lg text-sm leading-8 text-[#aaa397]">
+          <p className="mx-auto mt-7 max-w-lg text-sm leading-8 text-ink/65">
             Learning, exploring and building — with every experience adding
             something new to the journey.
           </p>
 
           <Link
             to="/contact"
-            className="mt-10 inline-flex items-center gap-5 border border-[#c8a45a]/50 px-8 py-4 text-[10px] tracking-[0.2em] text-[#c8a45a] transition-all duration-300 hover:bg-[#c8a45a] hover:text-[#0c0d0b]"
+            className="mt-10 inline-flex items-center gap-5 border border-gold/50 px-8 py-4 text-[10px] tracking-[0.2em] text-gold transition-all duration-300 hover:bg-gold hover:text-bg"
           >
             LET'S CONNECT <span>→</span>
           </Link>

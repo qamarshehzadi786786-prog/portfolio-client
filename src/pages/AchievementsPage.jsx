@@ -133,7 +133,7 @@ function Detail({ a, imgs, onClose }) {
         aria-modal="true"
         aria-label={a.title}
         onClick={(event) => event.stopPropagation()}
-        className="relative grid max-h-[92dvh] w-full max-w-[1000px] overflow-hidden border border-gold/40 bg-bg lg:grid-cols-2"
+       className="achievement-detail relative grid max-h-[92dvh] w-full max-w-[1000px] overflow-hidden border border-gold/40 bg-bg text-ink lg:grid-cols-2"
       >
         {/* LEFT IMAGE */}
         <div className="relative h-48 overflow-hidden sm:h-64 lg:h-[min(76dvh,650px)]">

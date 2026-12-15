@@ -128,7 +128,7 @@ function LedgerVisual({ reduce }) {
       />
 
       {rows.map(([label, pct], i) => (
-        <div key={label} className="border-b border-gold/10 py-4">
+        <div key={label} className="border-b border-gold/15 py-4">
           <div className="flex items-baseline justify-between gap-3 text-[9px] uppercase tracking-[0.15em] sm:text-[10px] sm:tracking-[0.2em]">
             <span className="text-ink/75">{label}</span>
             <span className="shrink-0 font-serif text-sm normal-case tracking-normal text-gold">
@@ -136,7 +136,7 @@ function LedgerVisual({ reduce }) {
             </span>
           </div>
 
-          <span className="mt-3 block h-[3px] bg-gold/10">
+          <span className="mt-3 block h-[3px] bg-gold/15">
             <motion.span
               initial={reduce ? false : { scaleX: 0 }}
               whileInView={{ scaleX: pct / 100 }}
@@ -247,8 +247,8 @@ function GrowthVisual({ reduce }) {
             x2="0"
             y2="1"
           >
-            <stop offset="0%" stopColor="rgba(201,164,92,.35)" />
-            <stop offset="100%" stopColor="rgba(201,164,92,0)" />
+            <stop offset="0%" stopColor="rgb(201 164 92 / 0.35)" />
+            <stop offset="100%" stopColor="rgb(201 164 92 / 0)" />
           </linearGradient>
         </defs>
 
@@ -259,7 +259,7 @@ function GrowthVisual({ reduce }) {
             x2="295"
             y1={y}
             y2={y}
-            stroke="rgba(201,164,92,.12)"
+            stroke="rgb(201 164 92 / 0.18)"
             strokeDasharray="3 5"
           />
         ))}
@@ -276,7 +276,7 @@ function GrowthVisual({ reduce }) {
         <motion.path
           d={line}
           fill="none"
-          stroke="#C9A45C"
+          stroke="rgb(var(--gold))"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -292,8 +292,8 @@ function GrowthVisual({ reduce }) {
             cx={x}
             cy={y}
             r="3.5"
-            fill="#11100e"
-            stroke="#C9A45C"
+            fill="rgb(var(--surface))"
+            stroke="rgb(var(--gold))"
             strokeWidth="1.5"
             initial={reduce ? false : { scale: 0 }}
             whileInView={{ scale: 1 }}
@@ -399,8 +399,6 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
     [0, 0.55],
   )
 
-  // All screen sizes use sticky cards.
-  // Mobile/tablet cards leave a small visible gap at the top.
   const stickyTop = desktop ? i * 26 : 76 + i * 12
 
   return (
@@ -415,12 +413,14 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
         style={{
           scale: stacking ? scale : 1,
           transformOrigin: 'top center',
+          backgroundColor: 'rgb(var(--surface))',
+          color: 'rgb(var(--ink))',
         }}
         initial={reduce ? false : { opacity: 0, y: 60 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.9, ease }}
-        className="relative grid w-full min-w-0 overflow-hidden rounded-xl border border-gold/25 bg-[#14120d] sm:rounded-2xl lg:min-h-[500px] lg:grid-cols-[0.82fr_1.18fr]"
+        className="relative grid w-full min-w-0 overflow-hidden rounded-xl border border-gold/25 sm:rounded-2xl lg:min-h-[500px] lg:grid-cols-[0.82fr_1.18fr]"
       >
         {/* Visual side */}
         <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden border-b border-gold/15 px-5 py-8 sm:min-h-[320px] sm:px-8 sm:py-12 lg:min-h-0 lg:border-b-0 lg:border-r">
@@ -429,7 +429,7 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
             className="absolute inset-0 opacity-[0.07]"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(201,164,92,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(201,164,92,.7) 1px, transparent 1px)',
+                'linear-gradient(rgb(var(--gold) / 0.7) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--gold) / 0.7) 1px, transparent 1px)',
               backgroundSize: '38px 38px',
             }}
           />
@@ -438,7 +438,7 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-6 -left-2 select-none font-serif text-[8rem] leading-none text-transparent sm:text-[10rem] lg:text-[13rem]"
             style={{
-              WebkitTextStroke: '1px rgba(201,164,92,.16)',
+              WebkitTextStroke: '1px rgb(var(--gold) / 0.16)',
             }}
           >
             {s.number}
@@ -463,7 +463,7 @@ function StageCard({ s, i, total, progress, desktop, reduce }) {
             </span>
           </div>
 
-          <h3 className="mt-7 break-words font-serif text-3xl leading-[1.08] tracking-tight sm:mt-8 sm:text-4xl md:text-5xl">
+          <h3 className="mt-7 break-words font-serif text-3xl leading-[1.08] tracking-tight text-ink sm:mt-8 sm:text-4xl md:text-5xl">
             {s.subtitle}
           </h3>
 
@@ -554,7 +554,7 @@ export default function Journey() {
       />
 
       <div className="mx-auto max-w-7xl px-5 sm:px-6 md:px-12 lg:px-20">
-        {/* Normal heading — scrolls naturally */}
+        {/* Heading */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -564,7 +564,7 @@ export default function Journey() {
         >
           <Eyebrow>THE JOURNEY SO FAR</Eyebrow>
 
-          <h2 className="mt-5 font-serif text-3xl leading-[1.05] tracking-tight sm:text-4xl md:text-6xl">
+          <h2 className="mt-5 font-serif text-3xl leading-[1.05] tracking-tight text-ink sm:text-4xl md:text-6xl">
             Every stage. <span className="text-gold">One journey.</span>
           </h2>
 

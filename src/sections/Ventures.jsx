@@ -82,10 +82,10 @@ function ProjectCard({ venture, index }) {
   const image = imagesByNumber[index + 1]
 
   return (
-    <article className="group relative flex h-full w-[calc(100vw-2.5rem)] max-w-[780px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#d8b878]/20 bg-[#171612] sm:w-[82vw] sm:rounded-2xl md:w-[68vw] lg:w-[760px]">
-
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#171612]">
-
+    <article
+      className="group relative flex h-full w-[calc(100vw-2.5rem)] max-w-[780px] shrink-0 flex-col overflow-hidden rounded-xl border border-gold/25 bg-[rgb(var(--surface))] sm:w-[82vw] sm:rounded-2xl md:w-[68vw] lg:w-[760px]"
+    >
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-[rgb(var(--surface-soft))]">
         {image ? (
           <div className="absolute inset-0 flex items-center justify-center p-3 sm:p-5 md:p-7">
             <img
@@ -97,31 +97,36 @@ function ProjectCard({ venture, index }) {
           </div>
         ) : (
           <div className="flex h-full items-center justify-center">
-            <span className="font-serif text-7xl text-[#d8b878]/40 sm:text-8xl">
+            <span className="font-serif text-7xl text-gold/40 sm:text-8xl">
               {venture.initial}
             </span>
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11100e]/45 via-transparent to-transparent" />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to top, rgb(var(--bg) / 0.48), transparent 55%)',
+          }}
+        />
 
-        <span className="absolute left-4 top-4 text-[10px] tracking-[0.3em] text-[#f0dfbd] sm:left-6 sm:top-6 sm:text-xs">
+        <span className="absolute left-4 top-4 text-[10px] tracking-[0.3em] text-ink sm:left-6 sm:top-6 sm:text-xs">
           {venture.number}
         </span>
 
-        <span className="absolute bottom-4 left-4 max-w-[85%] text-[9px] uppercase tracking-[0.2em] text-[#e4c991] sm:bottom-6 sm:left-6 sm:text-[10px] sm:tracking-[0.25em]">
+        <span className="absolute bottom-4 left-4 max-w-[85%] text-[9px] uppercase tracking-[0.2em] text-gold sm:bottom-6 sm:left-6 sm:text-[10px] sm:tracking-[0.25em]">
           {venture.category}
         </span>
       </div>
 
       <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:gap-7 sm:p-6 md:flex-row md:items-end md:p-8">
-
         <div className="min-w-0 max-w-lg">
-          <h3 className="break-words font-serif text-2xl text-[#f3eee4] transition-colors duration-300 group-hover:text-[#d8b878] sm:text-3xl md:text-4xl">
+          <h3 className="break-words font-serif text-2xl text-ink transition-colors duration-300 group-hover:text-gold sm:text-3xl md:text-4xl">
             {venture.name}
           </h3>
 
-          <p className="mt-3 text-[13px] leading-6 text-[#aaa49a] sm:text-sm sm:leading-7">
+          <p className="mt-3 text-[13px] leading-6 text-mute sm:text-sm sm:leading-7">
             {venture.description}
           </p>
         </div>
@@ -130,13 +135,13 @@ function ProjectCard({ venture, index }) {
           href={venture.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex w-fit shrink-0 items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-[#d8b878] transition-all duration-300 hover:gap-5 sm:text-xs sm:tracking-[0.2em]"
+          className="inline-flex w-fit shrink-0 items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-gold transition-all duration-300 hover:gap-5 sm:text-xs sm:tracking-[0.2em]"
         >
           Visit website <span aria-hidden="true">↗</span>
         </a>
       </div>
 
-      <div className="absolute bottom-0 left-0 h-px w-0 bg-[#d8b878] transition-all duration-700 group-hover:w-full" />
+      <div className="absolute bottom-0 left-0 h-px w-0 bg-gold transition-all duration-700 group-hover:w-full" />
     </article>
   )
 }
@@ -207,22 +212,22 @@ function HorizontalProjects() {
       className="relative"
       style={{ height: sectionHeight }}
     >
-      <div className="sticky top-0 flex h-[100svh] min-h-[580px] flex-col justify-center overflow-hidden bg-[#11100e] py-8 sm:min-h-[650px] sm:py-12">
-
+      <div
+        className="sticky top-0 flex h-[100svh] min-h-[580px] flex-col justify-center overflow-hidden py-8 sm:min-h-[650px] sm:py-12"
+        style={{ backgroundColor: 'rgb(var(--surface))' }}
+      >
         {/* CENTERED HEADING */}
 
         <div className="mx-auto w-full max-w-7xl px-5 text-center sm:px-8 lg:px-14">
           <div className="mb-7 flex flex-col items-center sm:mb-10">
-
             <div className="flex justify-center">
               <Eyebrow>SELECTED VENTURES</Eyebrow>
             </div>
 
-            <h2 className="mt-4 w-full text-center font-serif text-3xl leading-tight text-[#f3eee4] sm:mt-5 sm:text-4xl md:text-5xl">
+            <h2 className="mt-4 w-full text-center font-serif text-3xl leading-tight text-ink sm:mt-5 sm:text-4xl md:text-5xl">
               Ideas, becoming{' '}
-              <span className="italic text-[#d8b878]">real.</span>
+              <span className="italic text-gold">real.</span>
             </h2>
-
           </div>
         </div>
 
@@ -245,24 +250,22 @@ function HorizontalProjects() {
         {/* PROGRESS BAR */}
 
         <div className="mx-auto mt-7 w-full max-w-7xl px-5 sm:mt-9 sm:px-8 lg:px-14">
-
-          <div className="h-px w-full overflow-hidden bg-[#d8b878]/15">
+          <div className="h-px w-full overflow-hidden bg-gold/20">
             <motion.div
               style={
                 reduceMotion
                   ? { width: '100%' }
                   : { width: progressWidth }
               }
-              className="h-full bg-[#d8b878]"
+              className="h-full bg-gold"
             />
           </div>
 
-          <div className="mt-3 flex justify-between gap-3 text-[8px] tracking-[0.15em] text-[#aaa49a] sm:text-[10px] sm:tracking-[0.2em]">
+          <div className="mt-3 flex justify-between gap-3 text-[8px] tracking-[0.15em] text-mute sm:text-[10px] sm:tracking-[0.2em]">
             <span>01 — 06</span>
             <span>VENTURE COLLECTION</span>
           </div>
         </div>
-
       </div>
     </section>
   )
@@ -272,7 +275,12 @@ function HorizontalProjects() {
 
 export default function Ventures() {
   return (
-    <section className="bg-[#11100e]">
+    <section
+      style={{
+        backgroundColor: 'rgb(var(--surface))',
+        color: 'rgb(var(--ink))',
+      }}
+    >
       <HorizontalProjects />
     </section>
   )

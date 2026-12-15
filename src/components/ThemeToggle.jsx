@@ -21,7 +21,7 @@ export default function ThemeToggle() {
   const isDark = theme === 'dark'
 
   const toggleTheme = () => {
-    setTheme(isDark ? 'light' : 'dark')
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
   }
 
   return (
@@ -29,44 +29,42 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      aria-pressed={isDark}
+      aria-pressed={!isDark}
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       className="
         group relative flex h-[42px] w-[42px] shrink-0
         items-center justify-center overflow-hidden
-        rounded-full border border-[#c9a45c]/40
-        bg-[#c9a45c]/[0.07]
-        shadow-[inset_0_1px_4px_rgba(0,0,0,0.2)]
+        rounded-full border
+        border-[rgb(var(--gold)/.4)]
+        bg-[rgb(var(--gold)/.08)]
+        shadow-[inset_0_1px_4px_rgba(0,0,0,.08)]
         transition-all duration-300
-        hover:border-[#c9a45c]
-        hover:bg-[#c9a45c]/15
-        hover:shadow-[0_0_18px_rgba(201,164,92,0.16)]
+        hover:border-[rgb(var(--gold))]
+        hover:bg-[rgb(var(--gold)/.15)]
+        hover:shadow-[0_0_18px_rgba(201,164,92,.16)]
         focus-visible:outline-none
-        focus-visible:ring-2 focus-visible:ring-[#c9a45c]
+        focus-visible:ring-2
+        focus-visible:ring-[rgb(var(--gold))]
         focus-visible:ring-offset-2
-        focus-visible:ring-offset-[#08090c]
+        focus-visible:ring-offset-[rgb(var(--bg))]
         sm:h-10 sm:w-[88px]
       "
     >
-      {/* Desktop sliding indicator */}
+      {/* Sliding Gold Indicator */}
       <span
         className={`
           absolute top-[4px] hidden h-[30px] w-[30px]
           rounded-full
           bg-gradient-to-br from-[#f2dda9] via-[#d8b875] to-[#a77b37]
-          shadow-[0_2px_12px_rgba(201,164,92,0.35)]
+          shadow-[0_2px_12px_rgba(201,164,92,.35)]
           transition-all duration-500
           ease-[cubic-bezier(0.22,1,0.36,1)]
           sm:block
-          ${
-            isDark
-              ? 'left-[4px]'
-              : 'left-[50px]'
-          }
+          ${isDark ? 'left-[4px]' : 'left-[50px]'}
         `}
       />
 
-      {/* Mobile active icon */}
+      {/* Mobile Active Icon */}
       <span className="relative z-10 flex items-center justify-center sm:hidden">
         {isDark ? (
           <svg
@@ -75,7 +73,7 @@ export default function ThemeToggle() {
             stroke="currentColor"
             strokeWidth="1.7"
             strokeLinecap="round"
-            className="h-[19px] w-[19px] text-[#d8b875] transition-transform duration-500 group-hover:rotate-45"
+            className="h-[19px] w-[19px] text-[rgb(var(--gold))] transition-transform duration-500 group-hover:rotate-45"
           >
             <path d="M20.9 13.1A8.5 8.5 0 0 1 10.9 3.1 8.5 8.5 0 1 0 20.9 13.1Z" />
             <path d="m16 3 .5 1.5L18 5l-1.5.5L16 7l-.5-1.5L14 5l1.5-.5L16 3Z" />
@@ -87,7 +85,7 @@ export default function ThemeToggle() {
             stroke="currentColor"
             strokeWidth="1.7"
             strokeLinecap="round"
-            className="h-[19px] w-[19px] text-[#d8b875] transition-transform duration-500 group-hover:rotate-45"
+            className="h-[19px] w-[19px] text-[rgb(var(--gold))] transition-transform duration-500 group-hover:rotate-45"
           >
             <circle cx="12" cy="12" r="3.5" />
             <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />

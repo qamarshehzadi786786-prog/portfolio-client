@@ -1,17 +1,27 @@
 
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'framer-motion'
 
-// Video file: src/assets/video.mp4
-import loaderVideo from '../assets/video.mp4'
+import loaderLogo from '../assets/logo.jpg'
 
 const ease = [0.22, 1, 0.36, 1]
-const WORD = 'PORTFOLIO'
+const LEFT_WORD = 'PORT'
+const RIGHT_WORD = 'FOLIO'
 const DURATION = 5600
 
-const GOLD = '#C8A96A'
+const FONT_SIZE = 'clamp(2rem,10.5vw,7.5rem)'
+const IMG_W = 'clamp(120px,17vw,210px)'
+const IMG_H = 'clamp(200px,42dvh,440px)'
+const IMG_SHIFT = '0px'
+const GAP = `calc(${IMG_W} - ${FONT_SIZE} * 0.58)`
 
-const TEXT_3D = [
+const DARK_3D = [
   '0 1px 0 #A88B4C',
   '0 2px 0 #957A41',
   '0 3px 0 #826937',
@@ -20,92 +30,247 @@ const TEXT_3D = [
   '0 14px 24px rgba(0,0,0,.65)',
 ].join(',')
 
+const LIGHT_3D = [
+  '0 1px 0 #D8C69F',
+  '0 2px 0 #C9B68D',
+  '0 3px 0 #B9A77E',
+  '0 4px 0 #AA986F',
+  '0 5px 0 #998760',
+  '0 12px 22px rgba(70,55,25,.16)',
+].join(',')
+
 const DROPS = [
-  { x: 4, s: 30, d: 5.2, delay: 0.8, m: true },
-  { x: 10, s: 18, d: 4.2, delay: 1.9, m: false },
-  { x: 15, s: 24, d: 6, delay: 0.2, m: true },
-  { x: 7, s: 14, d: 3.8, delay: 3, m: false },
-  { x: 12, s: 34, d: 6.8, delay: 2.6, m: false },
+  { x: 4, s: 42, d: 5.2, delay: 0.8, m: true },
+  { x: 10, s: 30, d: 4.2, delay: 1.9, m: false },
+  { x: 15, s: 36, d: 6, delay: 0.2, m: true },
+  { x: 7, s: 26, d: 3.8, delay: 3, m: false },
+  { x: 12, s: 46, d: 6.8, delay: 2.6, m: false },
 ]
 
 const LAND = 80
 
-function Drop({ side, x, s, d, delay, m }) {
+const getColors = (isLight) => ({
+  bg: isLight ? '#F7F5EF' : '#090908',
+  text: isLight ? '#25231F' : '#F1EDE4',
+  cream: isLight ? '#302D26' : '#F6EFE0',
+  gold: isLight ? '#9A7425' : '#C8A96A',
+  accent: isLight ? '#A17A2E' : '#E8C987',
+
+  glow: isLight
+    ? 'radial-gradient(circle at 50% 50%, rgba(154,116,37,.13), transparent 60%)'
+    : 'radial-gradient(circle at 50% 50%, rgba(200,169,106,.16), transparent 60%)',
+
+  letterShadow: isLight ? LIGHT_3D : DARK_3D,
+
+  dropBackground: isLight
+    ? 'radial-gradient(circle at 32% 28%, rgba(255,255,255,1) 0%, rgba(244,224,175,.85) 14%, rgba(190,151,76,.4) 48%, rgba(154,116,37,.08) 100%)'
+    : 'radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0%, rgba(246,227,176,.65) 14%, rgba(200,169,106,.35) 48%, rgba(200,169,106,.08) 100%)',
+
+  dropBorder: isLight
+    ? '1px solid rgba(154,116,37,.45)'
+    : '1px solid rgba(232,201,135,.7)',
+
+  dropShadow: isLight
+    ? 'inset 0 -8px 14px rgba(154,116,37,.18), 0 0 25px rgba(154,116,37,.2)'
+    : 'inset 0 -8px 14px rgba(200,169,106,.4), 0 0 30px rgba(200,169,106,.5)',
+
+  ripple: isLight
+    ? 'rgba(154,116,37,.5)'
+    : 'rgba(200,169,106,.7)',
+
+  imageGlow: isLight
+    ? 'rgba(154,116,37,.20)'
+    : 'rgba(200,169,106,.30)',
+
+  imageBorder: isLight
+    ? 'rgba(154,116,37,.45)'
+    : 'rgba(232,201,135,.5)',
+
+  imageShadow: isLight
+    ? '0 0 40px rgba(154,116,37,.16)'
+    : '0 0 40px rgba(200,169,106,.28)',
+})
+
+function readTheme() {
+  if (typeof document === 'undefined') return false
+
+  try {
+    return (
+      localStorage.getItem('theme') === 'light' ||
+      document.documentElement.dataset.theme === 'light'
+    )
+  } catch {
+    return document.documentElement.dataset.theme === 'light'
+  }
+}
+
+function Drop({ side, x, s, d, delay, m, colors }) {
   const rw = s * 3
   const rh = s * 0.8
-  const pos = side === 'left' ? { left: `${x}%` } : { right: `${x}%` }
-  const common = { duration: d, delay, repeat: Infinity }
+
+  const pos = side === 'left'
+    ? { left: `${x}%` }
+    : { right: `${x}%` }
+
+  const common = {
+    duration: d,
+    delay,
+    repeat: Infinity,
+    repeatDelay: 0.2,
+  }
 
   return (
     <div
-      className={`pointer-events-none absolute top-0 h-full ${m ? '' : 'hidden sm:block'}`}
+      className={`pointer-events-none absolute top-0 h-full ${
+        m ? '' : 'hidden sm:block'
+      }`}
       style={{ width: s, ...pos }}
     >
       <motion.div
-        initial={{ y: '-15vh', opacity: 0 }}
+        initial={{ y: '-15vh', opacity: 0, rotate: 0 }}
         animate={{
-          y: ['-15vh', `${LAND}vh`, `${LAND}vh`],
-          scaleY: [0.95, 1.22, 1.22],
-          opacity: [0, 1, 1, 0, 0],
+          y: ['-15vh', '18vh', '40vh', `${LAND}vh`, `${LAND}vh`],
+          x: [0, 12, -10, 8, 0],
+          scale: [0.75, 1.15, 0.95, 1.2, 1],
+          scaleY: [0.95, 1.22, 0.9, 1.2, 1.2],
+          rotate: [0, 20, -18, 12, 0],
+          opacity: [0, 1, 1, 1, 0, 0],
         }}
         transition={{
           ...common,
-          y: { ...common, times: [0, 0.8, 1], ease: ['easeIn', 'linear'] },
-          scaleY: { ...common, times: [0, 0.8, 1], ease: 'easeIn' },
-          opacity: { ...common, times: [0, 0.1, 0.78, 0.82, 1], ease: 'linear' },
+          y: {
+            ...common,
+            times: [0, 0.2, 0.45, 0.8, 1],
+            ease: 'easeIn',
+          },
+          x: { ...common, ease: 'easeInOut' },
+          scale: { ...common, ease: 'easeInOut' },
+          scaleY: { ...common, ease: 'easeIn' },
+          rotate: { ...common, ease: 'easeInOut' },
+          opacity: {
+            ...common,
+            times: [0, 0.1, 0.3, 0.78, 0.84, 1],
+            ease: 'linear',
+          },
         }}
         className="absolute left-0 top-0 rounded-full"
         style={{
           width: s,
           height: s,
-          background:
-            'radial-gradient(circle at 32% 28%, rgba(255,255,255,.9) 0%, rgba(246,227,176,.55) 14%, rgba(200,169,106,.28) 48%, rgba(200,169,106,.08) 100%)',
-          border: '1px solid rgba(232,201,135,.55)',
-          boxShadow: 'inset 0 -6px 12px rgba(200,169,106,.35), 0 0 22px rgba(200,169,106,.35)',
+          background: colors.dropBackground,
+          border: colors.dropBorder,
+          boxShadow: colors.dropShadow,
         }}
       >
         <span
-          className="absolute rounded-full bg-white/80 blur-[1px]"
-          style={{ left: '22%', top: '16%', width: '26%', height: '18%' }}
+          className="absolute rounded-full bg-white/90 blur-[1px]"
+          style={{ left: '22%', top: '16%', width: '30%', height: '20%' }}
+        />
+
+        <span
+          className="absolute rounded-full bg-white/30 blur-[3px]"
+          style={{ right: '18%', bottom: '20%', width: '25%', height: '25%' }}
         />
       </motion.div>
 
       <motion.div
         initial={{ opacity: 0, scale: 0.2 }}
-        animate={{ scale: [0.2, 0.2, 1.3], opacity: [0, 0, 0.7, 0] }}
+        animate={{
+          scale: [0.2, 0.5, 1.3, 1.6],
+          opacity: [0, 0, 0.7, 0],
+        }}
         transition={{
           ...common,
-          scale: { ...common, times: [0, 0.8, 1], ease: 'easeOut' },
-          opacity: { ...common, times: [0, 0.8, 0.84, 1], ease: 'linear' },
+          scale: {
+            ...common,
+            times: [0, 0.65, 0.85, 1],
+            ease: 'easeOut',
+          },
+          opacity: {
+            ...common,
+            times: [0, 0.65, 0.84, 1],
+            ease: 'linear',
+          },
         }}
-        className="absolute rounded-[50%] border border-[#C8A96A]/70"
+        className="absolute rounded-[50%] border"
         style={{
           width: rw,
           height: rh,
           left: s / 2 - rw / 2,
           top: `calc(${LAND}vh + ${s * 1.1}px)`,
+          borderColor: colors.ripple,
         }}
       />
     </div>
   )
 }
 
+function Letter({ letter, index, fromLeft, colors }) {
+  return (
+    <motion.span
+      aria-hidden="true"
+      initial={{
+        x: fromLeft ? '-75vw' : '75vw',
+        z: -500,
+        rotateY: fromLeft ? -110 : 110,
+        rotateZ: fromLeft ? -12 : 12,
+        opacity: 0,
+        filter: 'blur(14px)',
+      }}
+      animate={{
+        x: 0,
+        z: 0,
+        rotateY: 0,
+        rotateZ: 0,
+        opacity: 1,
+        filter: 'blur(0px)',
+      }}
+      transition={{
+        duration: 1.5,
+        delay: 0.4 + index * 0.08,
+        ease,
+      }}
+      style={{ transformStyle: 'preserve-3d' }}
+      className="inline-block"
+    >
+      <motion.span
+        animate={{ y: [0, -8, 0] }}
+        transition={{
+          duration: 3.2,
+          repeat: Infinity,
+          ease: 'easeInOut',
+          delay: 2.4 + index * 0.15,
+        }}
+        style={{
+          textShadow: colors.letterShadow,
+          color: index % 2 ? colors.accent : colors.cream,
+        }}
+        className={`inline-block ${index % 2 ? 'italic' : ''}`}
+      >
+        {letter}
+      </motion.span>
+    </motion.span>
+  )
+}
+
 export default function Loader({ onComplete }) {
-  const [percent, setPercent] = useState(0)
   const [done, setDone] = useState(false)
+  const [isLight, setIsLight] = useState(readTheme)
+
+  const colors = getColors(isLight)
 
   const mx = useMotionValue(0)
   const my = useMotionValue(0)
 
-  const tiltY = useSpring(
-    useTransform(mx, [-0.5, 0.5], [-8, 8]),
-    { stiffness: 70, damping: 16 }
-  )
+  const tiltY = useSpring(useTransform(mx, [-0.5, 0.5], [-8, 8]), {
+    stiffness: 70,
+    damping: 16,
+  })
 
-  const tiltX = useSpring(
-    useTransform(my, [-0.5, 0.5], [6, -6]),
-    { stiffness: 70, damping: 16 }
-  )
+  const tiltX = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), {
+    stiffness: 70,
+    damping: 16,
+  })
 
   const onMove = (e) => {
     mx.set(e.clientX / window.innerWidth - 0.5)
@@ -115,27 +280,28 @@ export default function Loader({ onComplete }) {
   useEffect(() => {
     document.body.style.overflow = 'hidden'
 
-    const start = performance.now()
-    let frame
-    let timer
-
-    const tick = (now) => {
-      const t = Math.min((now - start) / DURATION, 1)
-
-      setPercent(Math.round((1 - Math.pow(1 - t, 3)) * 100))
-
-      if (t < 1) {
-        frame = requestAnimationFrame(tick)
-      } else {
-        timer = setTimeout(() => setDone(true), 600)
-      }
+    const updateTheme = () => {
+      setIsLight(readTheme())
     }
 
-    frame = requestAnimationFrame(tick)
+    updateTheme()
+
+    const observer = new MutationObserver(updateTheme)
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+
+    // localStorage theme changes ko bhi detect karega
+    window.addEventListener('storage', updateTheme)
+
+    const timer = setTimeout(() => setDone(true), DURATION + 600)
 
     return () => {
-      cancelAnimationFrame(frame)
       clearTimeout(timer)
+      observer.disconnect()
+      window.removeEventListener('storage', updateTheme)
       document.body.style.overflow = ''
     }
   }, [])
@@ -148,19 +314,25 @@ export default function Loader({ onComplete }) {
           exit={{ opacity: 1 }}
           transition={{ duration: 1.3 }}
           onMouseMove={onMove}
-          className="fixed inset-0 z-[999] h-[100dvh] min-h-0 w-full overflow-hidden text-[#F1EDE4]"
+          className="fixed inset-0 z-[999] h-[100dvh] min-h-0 w-full overflow-hidden"
+          style={{
+            color: colors.text,
+            backgroundColor: colors.bg,
+          }}
         >
           {/* Curtain panels */}
           <motion.div
             exit={{ y: '-100%' }}
             transition={{ duration: 1.1, ease }}
-            className="absolute inset-x-0 top-0 z-0 h-1/2 bg-[#090908]"
+            className="absolute inset-x-0 top-0 z-0 h-1/2"
+            style={{ backgroundColor: colors.bg }}
           />
 
           <motion.div
             exit={{ y: '100%' }}
             transition={{ duration: 1.1, ease }}
-            className="absolute inset-x-0 bottom-0 z-0 h-1/2 bg-[#090908]"
+            className="absolute inset-x-0 bottom-0 z-0 h-1/2"
+            style={{ backgroundColor: colors.bg }}
           />
 
           <motion.div
@@ -169,20 +341,26 @@ export default function Loader({ onComplete }) {
             className="absolute inset-0"
             style={{ perspective: 1400 }}
           >
-            {/* Gold glow */}
+            {/* Theme glow */}
             <motion.div
               animate={{ opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 48%, rgba(200,169,106,.14), transparent 60%)',
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: 'easeInOut',
               }}
+              className="pointer-events-none absolute inset-0"
+              style={{ background: colors.glow }}
             />
 
-            {/* Water drops */}
+            {/* Falling drops */}
             {DROPS.map((p, i) => (
-              <Drop key={`l${i}`} side="left" {...p} />
+              <Drop
+                key={`l${i}`}
+                side="left"
+                {...p}
+                colors={colors}
+              />
             ))}
 
             {DROPS.map((p, i) => (
@@ -192,207 +370,188 @@ export default function Loader({ onComplete }) {
                 {...p}
                 delay={p.delay + 1.3}
                 d={p.d + 0.4}
+                colors={colors}
               />
             ))}
 
-            {/* Centre content */}
+            {/* Intro */}
+            <motion.div
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.1, delay: 0.3, ease }}
+              className="absolute left-5 top-[9%] z-40 max-w-[70%] sm:left-12 sm:top-[15%]"
+            >
+              <p
+                className="text-[10px] uppercase tracking-[0.35em] sm:text-xs"
+                style={{ color: colors.gold }}
+              >
+                Hey, I am
+              </p>
+
+              <h2
+                className="mt-2 font-serif text-xl leading-tight sm:text-3xl lg:text-4xl"
+                style={{ color: colors.cream }}
+              >
+                Muhammad{' '}
+                <span className="italic" style={{ color: colors.accent }}>
+                  Asif Sahil
+                </span>
+              </h2>
+
+              <motion.span
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 1.2, delay: 1, ease }}
+                style={{
+                  transformOrigin: 'left',
+                  background: `linear-gradient(to right, ${colors.gold}, transparent)`,
+                }}
+                className="mt-3 block h-px w-16 sm:w-24"
+              />
+            </motion.div>
+
+            {/* Main content */}
             <motion.div
               style={{
                 rotateX: tiltX,
                 rotateY: tiltY,
                 transformStyle: 'preserve-3d',
               }}
-              className="absolute inset-0 flex flex-col items-center justify-center px-3 py-4 sm:px-5 sm:py-6"
+              className="absolute inset-0"
             >
-              <motion.span
-                initial={{ opacity: 0, y: -16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.9, delay: 0.2, ease }}
-                className="mb-3 text-[8px] tracking-[0.3em] text-[#C8A96A] sm:mb-5 sm:text-[10px] sm:tracking-[0.4em]"
-              >
-                M ASIF SAHIL
-              </motion.span>
-
-              {/* PORTFOLIO text */}
-              <h1
-                aria-label={WORD}
-                className="flex max-w-full items-center justify-center whitespace-nowrap font-serif text-[clamp(2rem,10.5vw,7.5rem)] leading-none tracking-[0.01em] sm:tracking-[0.04em]"
+              {/* PORTFOLIO */}
+              <div
+                className="absolute inset-0 flex items-center justify-center px-2 sm:px-5"
                 style={{ transformStyle: 'preserve-3d' }}
               >
-                {WORD.split('').map((letter, i) => (
-                  <motion.span
-                    key={i}
-                    aria-hidden="true"
-                    initial={{
-                      x: '-75vw',
-                      z: -500,
-                      rotateY: -110,
-                      rotateZ: -12,
-                      opacity: 0,
-                      filter: 'blur(14px)',
-                    }}
-                    animate={{
-                      x: 0,
-                      z: 60,
-                      rotateY: 0,
-                      rotateZ: 0,
-                      opacity: 1,
-                      filter: 'blur(0px)',
-                    }}
-                    transition={{
-                      duration: 1.5,
-                      delay: 0.4 + i * 0.08,
-                      ease,
-                    }}
+                <h1
+                  aria-label="PORTFOLIO"
+                  className="grid w-full items-center font-serif leading-none tracking-[0.01em] sm:tracking-[0.04em]"
+                  style={{
+                    fontSize: FONT_SIZE,
+                    gridTemplateColumns: `1fr ${GAP} 1fr`,
+                    transformStyle: 'preserve-3d',
+                  }}
+                >
+                  {/* PORT */}
+                  <span
+                    className="flex justify-end whitespace-nowrap"
                     style={{ transformStyle: 'preserve-3d' }}
-                    className="inline-block"
                   >
-                    <motion.span
-                      animate={{ y: [0, -8, 0] }}
-                      transition={{
-                        duration: 3.2,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: 2.4 + i * 0.15,
-                      }}
-                      style={{ textShadow: TEXT_3D }}
-                      className={`inline-block ${
-                        i % 2 ? 'italic text-[#E8C987]' : 'text-[#F6EFE0]'
-                      }`}
-                    >
-                      {letter}
-                    </motion.span>
-                  </motion.span>
-                ))}
-              </h1>
+                    {LEFT_WORD.split('').map((l, i) => (
+                      <Letter
+                        key={`a${i}`}
+                        letter={l}
+                        index={i}
+                        fromLeft
+                        colors={colors}
+                      />
+                    ))}
+                  </span>
 
-              {/* Gold line */}
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.2, delay: 1.5, ease }}
-                className="mt-4 h-px w-[min(70vw,440px)] origin-center bg-gradient-to-r from-transparent via-[#C8A96A] to-transparent sm:mt-6"
-              />
+                  {/* Picture spacer */}
+                  <span aria-hidden="true" />
 
-              {/* Responsive video */}
-              <motion.div
-                initial={{ y: '80vh', scale: 0.6, opacity: 0 }}
-                animate={{ y: 0, scale: 1, opacity: 1 }}
-                transition={{
-                  y: {
-                    type: 'spring',
-                    stiffness: 60,
-                    damping: 13,
-                    mass: 1.2,
-                    delay: 1.6,
-                  },
-                  scale: {
-                    type: 'spring',
-                    stiffness: 60,
-                    damping: 13,
-                    mass: 1.2,
-                    delay: 1.6,
-                  },
-                  opacity: { duration: 0.8, delay: 1.6 },
+                  {/* FOLIO */}
+                  <span
+                    className="flex justify-start whitespace-nowrap"
+                    style={{ transformStyle: 'preserve-3d' }}
+                  >
+                    {RIGHT_WORD.split('').map((l, i) => (
+                      <Letter
+                        key={`b${i}`}
+                        letter={l}
+                        index={i + LEFT_WORD.length}
+                        fromLeft={false}
+                        colors={colors}
+                      />
+                    ))}
+                  </span>
+                </h1>
+              </div>
+
+              {/* Picture */}
+              <div
+                className="pointer-events-none absolute inset-x-0 flex justify-center"
+                style={{
+                  top: `calc(50% + ${IMG_SHIFT})`,
+                  transform: 'translateZ(60px)',
                 }}
-                className="relative mt-5 w-[min(86vw,520px)] sm:mt-8"
               >
                 <motion.div
-                  animate={{ y: [0, -8, 0] }}
+                  initial={{ y: '75vh', opacity: 0, scale: 0.65, rotate: -8 }}
+                  animate={{ y: 0, opacity: 1, scale: 1, rotate: 0 }}
                   transition={{
-                    duration: 6,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: 3.4,
+                    y: {
+                      type: 'spring',
+                      stiffness: 55,
+                      damping: 14,
+                      mass: 1.1,
+                      delay: 1.1,
+                    },
+                    scale: {
+                      type: 'spring',
+                      stiffness: 55,
+                      damping: 14,
+                      delay: 1.1,
+                    },
+                    rotate: { duration: 1.5, delay: 1.1, ease },
+                    opacity: { duration: 0.8, delay: 1.1 },
                   }}
                   className="relative"
                 >
+                  {/* Picture glow */}
                   <motion.div
-                    animate={{ opacity: [0.2, 0.55, 0.2] }}
+                    animate={{
+                      opacity: [0.25, 0.6, 0.25],
+                      scale: [0.95, 1.1, 0.95],
+                    }}
                     transition={{
-                      duration: 3.5,
+                      duration: 4,
                       repeat: Infinity,
                       ease: 'easeInOut',
-                      delay: 3,
                     }}
-                    className="pointer-events-none absolute -inset-4 bg-[#C8A96A]/25 blur-3xl sm:-inset-6"
+                    className="absolute inset-0 rounded-3xl blur-3xl"
+                    style={{ backgroundColor: colors.imageGlow }}
                   />
 
                   <motion.div
-                    initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
-                    animate={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-                    transition={{ duration: 1.3, delay: 2.3, ease }}
-                    className="relative aspect-video max-h-[30dvh] overflow-hidden bg-[#14120F] sm:max-h-[38dvh]"
+                    animate={{ y: [0, -6, 0] }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    style={{
+                      width: IMG_W,
+                      height: IMG_H,
+                      borderColor: colors.imageBorder,
+                      boxShadow: colors.imageShadow,
+                    }}
+                    className="relative overflow-hidden rounded-2xl border"
                   >
-                    <motion.video
-                      src={loaderVideo}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="auto"
-                      initial={{ scale: 1.4 }}
-                      animate={{ scale: 1 }}
-                      transition={{ duration: 2.4, delay: 2.3, ease }}
+                    <img
+                      src={loaderLogo}
+                      alt="Portfolio Logo"
                       className="h-full w-full object-cover"
                     />
 
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090908]/50 via-transparent to-transparent" />
-
-                    <motion.div
-                      animate={{ x: ['-150%', '450%'] }}
+                    {/* Shine sweep */}
+                    <motion.span
+                      initial={{ x: '-150%' }}
+                      animate={{ x: '250%' }}
                       transition={{
-                        duration: 1.6,
+                        duration: 2.2,
+                        delay: 2.4,
                         repeat: Infinity,
-                        repeatDelay: 2.4,
+                        repeatDelay: 2.6,
                         ease: 'easeInOut',
-                        delay: 3.8,
                       }}
-                      className="pointer-events-none absolute inset-y-0 w-1/4 -skew-x-[20deg] bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                      className="absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
                     />
                   </motion.div>
-
-                  {/* Gold border */}
-                  <svg
-                    viewBox="0 0 100 56.25"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                  >
-                    <motion.rect
-                      x="0"
-                      y="0"
-                      width="100"
-                      height="56.25"
-                      fill="none"
-                      stroke={GOLD}
-                      strokeWidth="1.5"
-                      vectorEffect="non-scaling-stroke"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 1.8, delay: 2.1, ease }}
-                    />
-                  </svg>
                 </motion.div>
-              </motion.div>
-
-              {/* Progress */}
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 3.2, ease }}
-                className="mt-5 flex w-[min(86vw,520px)] items-center gap-3 sm:mt-8 sm:gap-4"
-              >
-                <div className="h-px flex-1 bg-white/10">
-                  <motion.div
-                    style={{ width: `${percent}%` }}
-                    className="h-px bg-[#C8A96A] shadow-[0_0_10px_#C8A96A]"
-                  />
-                </div>
-
-                <span className="w-10 text-right font-serif text-base tabular-nums text-[#C8A96A] sm:w-12 sm:text-lg">
-                  {percent}%
-                </span>
-              </motion.div>
+              </div>
             </motion.div>
           </motion.div>
         </motion.div>
