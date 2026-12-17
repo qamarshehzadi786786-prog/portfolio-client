@@ -8,12 +8,12 @@ import {
   useTransform,
 } from 'framer-motion'
 
-import loaderLogo from '../assets/logo.jpg'
+import loaderLogo from '../assets/loader.jpeg'
 
 const ease = [0.22, 1, 0.36, 1]
 const LEFT_WORD = 'PORT'
 const RIGHT_WORD = 'FOLIO'
-const DURATION = 5600
+const DURATION = 4000
 
 const FONT_SIZE = 'clamp(2rem,10.5vw,7.5rem)'
 const IMG_W = 'clamp(120px,17vw,210px)'
@@ -293,7 +293,6 @@ export default function Loader({ onComplete }) {
       attributeFilter: ['data-theme'],
     })
 
-    // localStorage theme changes ko bhi detect karega
     window.addEventListener('storage', updateTheme)
 
     const timer = setTimeout(() => setDone(true), DURATION + 600)
@@ -532,7 +531,7 @@ export default function Loader({ onComplete }) {
                   >
                     <img
                       src={loaderLogo}
-                      alt="Portfolio Logo"
+                      alt="Portfolio Loader"
                       className="h-full w-full object-cover"
                     />
 

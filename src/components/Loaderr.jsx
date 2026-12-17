@@ -1,7 +1,7 @@
 
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import logo from '../assets/logo.jpg'
+import loaderLogo from '../assets/loader.jpeg'
 
 export default function Loaderr({ onDone }) {
   useEffect(() => {
