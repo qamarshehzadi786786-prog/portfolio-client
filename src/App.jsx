@@ -12,7 +12,7 @@ import JourneyPage from './pages/JourneyPage'
 import VenturesPage from './pages/VenturesPage'
 import AchievementsPage from './pages/AchievementsPage'
 import ServicesPage from './pages/ServicesPage'
-import WorkPage from './pages/WorkPage'
+import WorkPage from './pages/Workpage'
 import Contact from './sections/Contact'
 
 function ScrollManager() {
